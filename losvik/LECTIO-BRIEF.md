@@ -1,79 +1,82 @@
-# Brief til lectio-docs: JEKT-nettsted med fastvareinstallasjon og opplæring
+# Brief for lectio-docs: a JEKT site with firmware install and tutorial
 
-Fra: JEKT (`losol/jekt`), Losvik kommunes utgave av SLOOP for M-VAVE FM-1.
-Til: lectio-docs (`losol/lectio-docs`).
-Status: ønskeliste, ikke bestilling. Lest mot lectio-docs slik det står i dag (site-builder med React Router,
-`MarkdownContent`, `site.config.ts` med tittel og GitHub-lenke).
+From: JEKT (`losol/jekt`), Losvik kommune's edition of SLOOP for the M-VAVE FM-1.
+To: lectio-docs (`losol/lectio-docs`).
+Status: a wish list, not an order. Read against lectio-docs as it stands today (the site-builder on React Router,
+`MarkdownContent`, `site.config.ts` with a title and a GitHub link).
 
-## Hva vi vil lage
+## What we want to make
 
-Ett nettsted for JEKT, bygd med lectio:
+One site for JEKT, built with lectio:
 
-1. **Installer** – en side der folk kobler FM-1 til med USB og legger inn JEKT-fastvaren fra nettleseren.
-2. **Opplæring** – en veiledning på **norsk og engelsk** i bruk av JEKT, blant annet til musikkundervisning.
+1. **Installer** – a page where people connect their FM-1 by USB and install the JEKT firmware from the browser.
+2. **Tutorial** – a guide to using JEKT in **Norwegian and English**, among other things for music teaching.
 
-## Hva installasjonen krever teknisk
+## What the install needs technically
 
-Selve protokollen finnes ferdig i JEKT-repoet og skal ikke skrives om: `web/fm1pkg.js` (pakkeformat, SHA-256) og
-`web/fm1ota.js` (klassen `Updater`, M-UPGRADE-protokollen over Web MIDI), til sammen ca. 15 kB uten avhengigheter.
-Dagens side er `web/index_pkg.html`. Nettleseren trenger:
+The protocol itself is already in the JEKT repository and is not to be rewritten: `web/fm1pkg.js` (the package
+format, SHA-256) and `web/fm1ota.js` (the `Updater` class, the M-UPGRADE protocol over Web MIDI), about 15 kB in
+all, with no dependencies. Today's page is `web/index_pkg.html`. The browser needs:
 
-| Krav | Hvorfor |
+| Requirement | Why |
 | --- | --- |
-| `navigator.requestMIDIAccess({ sysex: true })` | all overføring går som SysEx over USB-MIDI |
-| sikker kontekst (https) | Web MIDI og `crypto.subtle.digest` finnes bare der |
-| fastvarepakken (`.fwsc`, ca. 600 kB binær) fra **samme opphav**, hentet med `fetch` | siden sjekker SHA-256 mot en verdi som bygges inn |
-| at siden står åpen og urørt i 1–2 minutter | FM-1 starter på nytt i oppdateringslaster underveis og dukker opp som ny MIDI-port |
+| `navigator.requestMIDIAccess({ sysex: true })` | every transfer is SysEx over USB-MIDI |
+| a secure context (https) | Web MIDI and `crypto.subtle.digest` exist only there |
+| the firmware package (`.fwsc`, about 600 kB binary) from the **same origin**, read with `fetch` | the page checks its SHA-256 against a value built into it |
+| the page left open and untouched for 1–2 minutes | the FM-1 restarts into its update loader on the way and shows up as a new MIDI port |
 
-Web MIDI med SysEx finnes i Chrome, Edge og Opera (og Firefox med egen tillatelse), ikke i Safari eller på iOS.
+Web MIDI with SysEx is in Chrome, Edge and Opera (and Firefox with its own permission), not in Safari or on iOS.
 
-## Hva vi trenger fra lectio-docs
+## What we need from lectio-docs
 
-Sortert etter hvor nødvendig det er.
+In order of how much we need it.
 
-### Må ha (for installer-siden)
+### Must have (for the installer page)
 
-1. **Interaktive komponenter på en innholdsside.** En måte for verten å koble en egen React-komponent inn i en
-   markdown-side, f.eks. en blokk `::fm1-installer` eller en navngitt komponent verten registrerer i
-   `MarkdownContent` sitt `components`-kart. I dag er det ingen åpning for dette i site-builder.
-   - Komponenten må kunne være **bare klient** (ingen prerendering av innholdet; `navigator` finnes ikke i Node).
-     Prerendret HTML viser en plassholder.
-   - Komponenten og protokollkoden blir liggende i JEKT-repoet. De er **GPL-3.0**, lectio er MIT: lectio skal bare
-     tilby den generiske åpningen, ikke ta inn koden.
-2. **Statiske filer som følger med uendret.** En mappe (f.eks. `public/` eller en `assets`-nøkkel i config) som
-   kopieres byte for byte til utdata, med forutsigbar URL: `firmware/sloop-2.8.5.fwsc`, `pack.json` og WAV-filer
-   til havpakken, bilder. Ingen omskriving, ingen hashing av filnavn (eller et manifest vi kan slå opp i).
-3. **Ingen hoder som stenger MIDI.** Hvis nettstedet setter `Permissions-Policy`, må `midi=(self)` være med.
-   En eventuell CSP må tillate sidens egne skript og `fetch` mot eget opphav. Siden må ikke ligge i en iframe.
+1. **Interactive components in a content page.** A way for the host to plug its own React component into a
+   markdown page, e.g. a `::fm1-installer` block or a named component the host registers in `MarkdownContent`'s
+   `components` map. Today the site-builder has no opening for this.
+   - The component must be able to be **client only** (no prerendering of its contents; `navigator` does not
+     exist in Node). The prerendered HTML shows a placeholder.
+   - The component and the protocol code stay in the JEKT repository. They are **GPL-3.0**, lectio is MIT: lectio
+     should only offer the generic opening, not take in the code.
+2. **Static files passed through unchanged.** A folder (e.g. `public/` or an `assets` key in the config) copied
+   byte for byte to the output, at a predictable URL: `firmware/sloop-2.8.5.fwsc`, the sea pack's `pack.json` and
+   WAV files, images. No rewriting, no hashed file names (or a manifest we can look them up in).
+3. **No headers that shut out MIDI.** If the site sets `Permissions-Policy`, it must include `midi=(self)`. Any
+   CSP must allow the page's own scripts and `fetch` from its own origin. The page must not be in an iframe.
 
-### Bør ha (for opplæringen)
+### Should have (for the tutorial)
 
-4. **To språk.** Parallelle innholdstrær (`nb/`, `en/`) fra samme repo, språk i URL, språkvelger i toppen,
-   søkeindeks per språk, og en lenke mellom en side og oversettelsen av den (felles nøkkel i frontmatter).
-   `site.title` og navigasjonstekster per språk.
-5. **Tema fra verten.** Farger og logo fra konfigurasjon: Losvik-blågrønn `#1487a1`, hvit, våpenskjoldet som logo
-   og favicon. I dag er det bare `title` og `githubUrl`.
-6. **Bilder og lyd i markdown.** Skjermbilder av FM-1 (240 × 240 px, skal skaleres med `image-rendering: pixelated`),
-   og `<audio>` for lydeksempler. Relative stier fra markdown-fila må overleve innsamlingen.
-7. **Innsamling fra en undermappe.** JEKT holder alt sitt eget under `losvik/` for å kunne flette inn nye
-   SLOOP-versjoner uten konflikter. Innholdet vil ligge i `losvik/docs/**`; SLOOPs egne håndbøker i roten
-   (`GUIDE.md`, `SLOOP.md`) vil vi kunne ta med som egne seksjoner uten å flytte dem.
+4. **Two languages.** Parallel content trees (`nb/`, `en/`) from the same repository, the language in the URL, a
+   language switch in the header, a search index per language, and a link between a page and its translation
+   (a shared key in the front matter). `site.title` and the navigation's labels per language.
+5. **A theme from the host.** Colours and logo from the configuration: Losvik teal `#1487a1`, white, the crest as
+   logo and favicon. Today there are only `title` and `githubUrl`.
+6. **Images and sound in markdown.** Screenshots of the FM-1 (240 × 240 px, to be scaled with
+   `image-rendering: pixelated`), and `<audio>` for sound examples. Paths relative to the markdown file must survive
+   the collection.
+7. **Collecting from a subfolder.** JEKT keeps everything of its own under `losvik/` so that new SLOOP releases
+   merge without conflicts. The content will live in `losvik/docs/**`; we would like to include SLOOP's own manuals
+   in the root (`GUIDE.md`, `SLOOP.md`) as sections of their own without moving them.
 
-### Kjekt å ha
+### Nice to have
 
-8. Trinn-for-trinn-blokker («1. Koble til», «2. Trykk Installer») og faresignal-/tipsbokser, til undervisningsopplegg.
-9. Utskriftsvennlig stilark, så en lærer kan skrive ut en økt.
-10. Mulighet for at en side kan slå av sidemeny/innholdsfortegnelse (installer-siden bør være ren).
+8. Step-by-step blocks ("1. Connect", "2. Press Install") and warning / tip boxes, for lesson plans.
+9. A print stylesheet, so a teacher can print a lesson.
+10. A way for a page to turn off the side menu / table of contents (the installer page should be clean).
 
-## Hva JEKT leverer selv
+## What JEKT provides itself
 
-- Installer-komponenten (React, rundt `Updater` fra `fm1ota.js`), med tekster på norsk og engelsk og en tydelig
-  melding i nettlesere uten Web MIDI.
-- Fastvarepakken og SHA-256 fra `losvik/build.sh`, lagt i den statiske mappa av byggejobben.
-- Alt innhold (markdown, bilder, lyd).
+- The installer component (React, around `Updater` from `fm1ota.js`), with its texts in Norwegian and English and a
+  clear message in browsers without Web MIDI.
+- The firmware package and its SHA-256 from `losvik/build.sh`, put in the static folder by the build job.
+- All the content (markdown, images, sound).
 
-## Åpne spørsmål
+## Open questions
 
-- Skal nettstedet bygges i JEKT-repoet (lectio som avhengighet, `lectio`-CLI) eller som en egen vert-app?
-- Cloudflare som for lectio.losol.no, eller GitHub Pages? Begge gir https; hodene i punkt 3 settes ulikt.
-- Er punkt 1 best løst i `@eventuras/markdown` (direktiver) eller i site-builder (komponentkart fra config)?
+- Should the site be built in the JEKT repository (lectio as a dependency, the `lectio` CLI) or as a host app of
+  its own?
+- Cloudflare as for lectio.losol.no, or GitHub Pages? Both give https; the headers in point 3 are set differently.
+- Is point 1 best solved in `@eventuras/markdown` (directives) or in the site-builder (a component map from the
+  config)?

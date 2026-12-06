@@ -1,62 +1,62 @@
 <p align="center"><img src="../losvik/logo/jekt-logo.png" alt="JEKT – Losvik kommune" width="520"></p>
 
-<p align="center"><b>JEKT – Losvik kommunes synth for M-VAVE FM-1.</b><br>
+<p align="center"><b>JEKT – Losvik kommune's synth for the M-VAVE FM-1.</b><br>
 Vill, vakker og nådeløs.</p>
 
 ---
 
-JEKT er groovebox-fastvaren **[SLOOP](https://github.com/isod89/sloop-fm1)** av isod89, i Losvik kommunes farger og
-med kommunens våpenskjold på oppstartsskjermen. SLOOP bygger igjen på **[Felucca](https://github.com/hugelton/Felucca)**
-av Leo Kuroshita / Hügelton Instruments. Felucca, sloop, jekt: tre seilskuter, og den siste er vår egen fra
-nordnorskekysten.
+JEKT is the groovebox firmware **[SLOOP](https://github.com/isod89/sloop-fm1)** by isod89, in the colours of Losvik
+kommune and with the kommune's crest on the boot screen. SLOOP in turn is based on
+**[Felucca](https://github.com/hugelton/Felucca)** by Leo Kuroshita / Hügelton Instruments. Felucca, sloop, jekt:
+three sailing boats, the last one our own, from the coast of northern Norway.
 
-Alt JEKT kan, er SLOOPs og Feluccas verk: fire spor, tolv syntesemotorer, trommemaskin, sekvenser, effekter,
-nettredigerer. Vi har byttet logo og farger, og lagt ved en pakke med lyder fra sjøen. Takk til isod89, Leo Kuroshita
-og alle som har bidratt til de to prosjektene.
+Everything JEKT can do is the work of SLOOP and Felucca: four tracks, twelve synthesis engines, a drum machine,
+sequencer, effects, a web editor. We changed the logo and the colours, and added a pack of sounds from the sea.
+Thank you to isod89, Leo Kuroshita and everyone who has contributed to both projects.
 
-<p align="center"><img src="../losvik/logo/jekt-screens.png" alt="JEKT på FM-1-skjermen: oppstart, ABOUT, spor og trommer" width="560"></p>
+<p align="center"><img src="../losvik/logo/jekt-screens.png" alt="JEKT on the FM-1's screen: boot, ABOUT, tracks and drums" width="560"></p>
 
-## Hva er annerledes enn SLOOP
+## What is different from SLOOP
 
 | | |
 | --- | --- |
-| Oppstart | Våpenskjoldet, JEKT og LOSVIK KOMMUNE over fire bølger – og under: `SLOOP 2.8.5`, `based on felucca` |
-| Farger | De fire sporene: fjord, tang, sand og bøye. Skjermpaletten LOSVIK (kommunens blågrønne) er standard |
-| ABOUT | `JEKT – BASED ON SLOOP AND FELUCCA`, alle krediteringer som før, kildelenke hit |
-| Nett | Redigerer og installer i samme drakt |
-| Lyder | [Havpakken](../losvik/havpakke): bølger, tåkelur, skipsklokke, munnspill, båtsmannspipe og havblikk (CC0) |
+| Boot | The crest, JEKT and LOSVIK KOMMUNE over four waves – and under them: `SLOOP 2.8.5`, `based on felucca` |
+| Colours | The four tracks: fjord, kelp, sand and buoy. The LOSVIK screen palette (the kommune's teal) is the default |
+| ABOUT | `JEKT – BY LOSVIK KOMMUNE`, then a line for each who made it: SLOOP by isod89, Felucca by Leo Kuroshita / Hügelton Instruments, and every credit SLOOP gives; links to SLOOP's source and to this one |
+| Web | The editor and the installer in the same colours |
+| Sounds | The [sea pack](../losvik/sea-pack): waves, foghorn, ship's bell, harmonica, bosun's whistle and dead calm (CC0) |
 
-Ellers er det SLOOP 2.8.5, bit for bit i lyden. Prosjekter, lyder og innstillinger er de samme, og en FM-1 kan gå
-mellom SLOOP og JEKT uten å miste noe.
+Otherwise it is SLOOP 2.8.5, bit for bit in the sound. Projects, sounds and settings are the same, and an FM-1 can
+move between SLOOP and JEKT without losing anything.
 
-## Bruke JEKT
+## Using JEKT
 
-Håndbøkene er SLOOPs, og gjelder uendret:
-[Complete guide](../GUIDE.md) · [Manual](../SLOOP.md) · [README for SLOOP](../README.md) ·
+The manuals are SLOOP's, and apply unchanged:
+[Complete guide](../GUIDE.md) · [Manual](../SLOOP.md) · [SLOOP's README](../README.md) ·
 [Guide en français](../DEMARRAGE-RAPIDE-FR.md)
 
-**Havpakken:** åpne nettredigereren, gå til Samples, og slipp WAV-filene fra en mappe i
-[`losvik/havpakke`](../losvik/havpakke) på en ledig plass (USR1–USR4). Tonehøydene står i
-[`pack.json`](../losvik/havpakke/pack.json).
+**The sea pack:** open the web editor, go to Samples, and drop the WAV files of one folder in
+[`losvik/sea-pack`](../losvik/sea-pack) on a free slot (USR1–USR4). The root notes are in
+[`pack.json`](../losvik/sea-pack/pack.json).
 
-## Bygge og vedlikeholde
+## Building and maintaining
 
 ```bash
 sh losvik/build.sh
 ```
 
-Se [`losvik/UPSTREAM.md`](../losvik/UPSTREAM.md) for hvordan JEKT ligger som et lag oppå SLOOP uten å endre én av
-SLOOPs filer, og hvordan en ny SLOOP-versjon tas inn med `sh losvik/sync-upstream.sh`.
+See [`losvik/UPSTREAM.md`](../losvik/UPSTREAM.md) for how JEKT sits as a layer over SLOOP without editing a single
+one of SLOOP's files, and how a new SLOOP release is taken in with `sh losvik/sync-upstream.sh`.
 
-## Veien videre
+## What's next
 
-- En egen side for å legge JEKT inn på FM-1 fra nettleseren, og en opplæring på norsk og engelsk til bruk i
-  musikkundervisning – sammen med [lectio-docs](https://github.com/losol/lectio-docs).
-  Se [briefen](../losvik/LECTIO-BRIEF.md).
+- A page for installing JEKT on the FM-1 from the browser, and a tutorial in Norwegian and English for use in
+  music teaching – together with [lectio-docs](https://github.com/losol/lectio-docs).
+  See [the brief](../losvik/LECTIO-BRIEF.md).
 
-## Lisens og varemerker
+## Licence and trademarks
 
-GPL-3.0-only, som SLOOP og Felucca; se [LICENSING.md](../LICENSING.md) for alt JEKT arver. Losvik kommunes logo og
-våpenskjold tilhører Losvik kommune. «Felucca» og «Hügelton Instruments» er Hügelton Instruments' navn. «M-VAVE» og
-«FM-1» tilhører sine eiere; JEKT er uavhengig fastvare og har ingen tilknytning til dem. Ingen garanti: du legger
-inn fastvaren på eget ansvar.
+GPL-3.0-only, like SLOOP and Felucca; see [LICENSING.md](../LICENSING.md) for everything JEKT inherits. Losvik
+kommune's logo and crest belong to Losvik kommune. "Felucca" and "Hügelton Instruments" are names of Hügelton
+Instruments. "M-VAVE" and "FM-1" are trademarks of their respective owners; JEKT is independent firmware and is not
+affiliated with them. No warranty: you install the firmware at your own risk.

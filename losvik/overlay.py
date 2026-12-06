@@ -62,10 +62,6 @@ PATCHES = [
     # the boot screen: under the JEKT logo the whole "SLOOP x.y" (SLOOP shows "x.y" under its own name), then
     # "based on felucca" as it is
     ("firmware/src/splash.c", "        v += 6;  ", "        v += 0;  ", 1),
-    # MENU > ABOUT: the name, where it comes from, where the source of this build is; every credit stays
-    ("firmware/src/ui_menu.c", 'cv_text(4, 4, &FONT_L, "SLOOP", C_WHITE);', 'cv_text(4, 4, &FONT_L, "JEKT", C_WHITE);', 1),
-    ("firmware/src/ui_menu.c", '"BASED ON FELUCCA"', '"BASED ON SLOOP AND FELUCCA"', 1),
-    ("firmware/src/ui_menu.c", '"GITHUB.COM/ISOD89/SLOOP-FM1"', '"GITHUB.COM/%s"' % brand.REPO.upper(), 1),
     # ---- the build -----------------------------------------------------------------------------------------
     ("tools/build.py", '[tools / "gen_logo.py", GEN / "sloop_logo.h"]',
      '[SRC / "losvik" / "gen_logo.py", GEN / "sloop_logo.h"]', 1),
@@ -99,7 +95,40 @@ PATCHES = [
 ]
 
 # (file, regex, replacement, count): the same, for a block
+ABOUT = r'''cv_text(4, 4, &FONT_L, "JEKT", C_WHITE);
+            cv_text(84, 10, &FONT_S, "BY LOSVIK KOMMUNE", C_HI);
+            for (i = 0; i < 4u; i++)                /* the four tracks, under the name */
+                cv_rect(84 + 34 * (int32_t)i, 30, 32, 3, TE_COL[i]);
+            cv_text(4, 38, &FONT_S, FELUCCA_VERSION, C_HI);
+            cv_text(236 - text_w(&FONT_S, __DATE__), 38, &FONT_S, __DATE__, C_GRAY);   /* build date */
+            cv_text(4, 52, &FONT_S, "SLOOP BY ISOD89", C_HI);
+#if FELUCCA_CPU1
+            {
+                char sv[12];
+                cpu1_supplies(sv);                  /* (2.7) SYSVDD, VDC14 now: 1.38V 1.60V (fm1_sys.h) */
+                cv_text(236 - text_w(&FONT_S, sv), 52, &FONT_S, sv, C_GRAY);
+            }
+#endif
+            cv_text(4, 66, &FONT_S, "GITHUB.COM/ISOD89/SLOOP-FM1", C_AMB);
+            cv_text(4, 80, &FONT_S, "FELUCCA BY LEO KUROSHITA", C_HI);
+            cv_text(4, 94, &FONT_S, "H\xDCGELTON INSTRUMENTS", C_HI);   /* Latin-1 U-umlaut */
+            cv_text(4, 108, &FONT_S, "HUGELTON.COM  @KUROGEDELIC", C_AMB);
+            cv_text(4, 122, &FONT_S, "GPL-3.0, NO WARRANTY", C_HI);
+#if FELUCCA_CPU1                                    /* (the host tests include this file without cpu1.c) */
+            cv_text(236 - text_w(&FONT_S, cpu1_label()), 122, &FONT_S, cpu1_label(), C_AMB);   /* 2 CORES / 1 CORE (cpu1.c) */
+#endif
+            cv_text(4, 136, &FONT_S, "GITHUB.COM/%s", C_AMB);
+            cv_text(4, 149, &FONT_S, "FONT: TERMINUS (OFL)", C_DIM);
+            cv_text(4, 162, &FONT_S, "SAMPLES: VERSILIAN (CC0)", C_DIM);
+            cv_text(4, 175, &FONT_S, "+ SONIC PI (CC0)", C_DIM);
+            cv_text(4, 188, &FONT_S, "PHASE: CRISPYZEBRA (GPL)", C_DIM);
+            cv_text(4, 201, &FONT_S, "VOICE: REF. KLATTSCH (MIT)", C_DIM);''' % brand.REPO.upper()
+
 BLOCKS = [
+    # MENU > ABOUT: JEKT by Losvik kommune, then a line for each who made it (SLOOP: isod89; Felucca: Leo Kuroshita,
+    # Hügelton Instruments; the font, samples and engines as SLOOP credits them), and where the source of this build is
+    ("firmware/src/ui_menu.c", r'cv_text\(4, 4, &FONT_L, "SLOOP", C_WHITE\);.*?"VOICE: REF\. KLATTSCH \(MIT\)", C_DIM\);',
+     lambda: ABOUT, 1),
     # the editor's logo, top left
     ("web/editor.html", r'<svg viewBox="44 24 572 186" role="img" aria-hidden="true">.*?</svg>',
      lambda: gen_logo.inline_svg(), 1),

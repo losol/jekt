@@ -1,0 +1,23 @@
+SEA PACK - sounds of the sea for JEKT (Losvik kommune)
+Made by losvik/gen_sea_pack.py: cut, mono, 22050 Hz, from:
+
+  WAVES/00_m60.wav  <-  sgossner/VCSL: Membranophones/Other Membranophones/Ocean Drum/OceanDrum_Sus_1_Mid.wav
+  FOGHORN/00_m36.wav  <-  sgossner/VCSL: Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal/NT5_PedalQuiet_C1_rr1.wav
+  FOGHORN/01_m42.wav  <-  sgossner/VCSL: Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal/NT5_PedalQuiet_F#1_rr1.wav
+  FOGHORN/02_m48.wav  <-  sgossner/VCSL: Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal/NT5_PedalQuiet_C2_rr1.wav
+  SHIPBELL/00_m60.wav  <-  sgossner/VCSL: Idiophones/Struck Idiophones/Tubular Bells 1/chimes_C3_f_rr1.wav
+  SHIPBELL/01_m68.wav  <-  sgossner/VCSL: Idiophones/Struck Idiophones/Tubular Bells 1/chimes_G#3_ff_rr1.wav
+  SHIPBELL/02_m76.wav  <-  sgossner/VCSL: Idiophones/Struck Idiophones/Tubular Bells 1/chimes_E4_ff_rr2.wav
+  HARMONIC/00_m72.wav  <-  sgossner/VCSL: Aerophones/Free Aerophones/Harmonica-Hohner-Special20-C/Sustains/Normal/Hohner-Special20_Normal_C4.wav
+  HARMONIC/01_m79.wav  <-  sgossner/VCSL: Aerophones/Free Aerophones/Harmonica-Hohner-Special20-C/Sustains/Normal/Hohner-Special20_Normal_G4.wav
+  HARMONIC/02_m88.wav  <-  sgossner/VCSL: Aerophones/Free Aerophones/Harmonica-Hohner-Special20-C/Sustains/Normal/Hohner-Special20_Normal_E5.wav
+  HARMONIC/03_m96.wav  <-  sgossner/VCSL: Aerophones/Free Aerophones/Harmonica-Hohner-Special20-C/Sustains/Normal/Hohner-Special20_Normal_C6.wav
+  WHISTLE/00_m60.wav  <-  sgossner/VCSL: Aerophones/Edge-blown Aerophones/Train Whistle, Toy/Main_TrainLow_Sus-001.wav
+  WHISTLE/01_m67.wav  <-  sgossner/VCSL: Aerophones/Edge-blown Aerophones/Train Whistle, Toy/Main_TrainLow_Fall-001.wav
+  WHISTLE/02_m76.wav  <-  sgossner/VCSL: Aerophones/Edge-blown Aerophones/Ball Whistle/Main_BallWhistle_Long-001.wav
+  CALM/00_m75.wav  <-  sgossner/VCSL: Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow/glass1_D#4_Slow_1_Main.wav
+  CALM/01_m82.wav  <-  sgossner/VCSL: Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow/glass3_A#4_Slow_1_Main.wav
+
+All CC0 1.0 (public domain): VCSL, the Versilian Community Sample Library,
+https://github.com/sgossner/VCSL - thanks to Versilian Studios.
+No conditions; the music you make is yours.

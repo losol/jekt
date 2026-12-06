@@ -14,7 +14,7 @@ TEAL = (20, 135, 161)
 WHITE = (242, 242, 242)
 BLACK = (0, 0, 0)
 
-# the four tracks, from the sea: fjord (the kommune's teal, lifted for a black screen), tang (kelp), sand, bøye (buoy)
+# the four tracks, from the sea: fjord (the kommune's teal, lifted for a black screen), kelp, sand, buoy
 TRACKS = [(34, 166, 198), (46, 204, 150), (240, 204, 104), (255, 106, 78)]
 
 # the screen palette that replaces CYAN (same slot, so settings stay valid both ways): five steps of the teal
