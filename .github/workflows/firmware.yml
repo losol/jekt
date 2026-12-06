@@ -8,10 +8,14 @@
 # Needs, on the runner: JieLi's Linux toolchain (pkgman.jieliapp.com, cached after the first run) and three files of
 # the JieLi AC79 SDK (gitee.com, Apache-2.0), checked against the SHA-256 that tools/build.py pins.
 #
-# Security: the toolchain is third-party binaries that run on the runner and compile what goes onto people's FM-1s.
-# So the build job holds nothing worth taking (a read-only token, not left in .git/config; no secrets), the release
-# job never runs the toolchain, and the toolchain archive is checked against JIELI_TOOLCHAIN_SHA256 once that is set
-# (the first run prints the hash it got: check it, then pin it below).
+# Security: the toolchain is third-party binaries that compile what goes onto people's FM-1s. So:
+#   - it runs only in a container with no network, the toolchain and SDK mounted read-only;
+#   - the same toolchain first builds SLOOP untouched, and that package must be SLOOP's own release
+#     (docs/firmware/sloop-<version>.fwsc) byte for byte, but its build date (losvik/verify_toolchain.py);
+#   - the build job holds nothing worth taking (a read-only token, not left in .git/config; no secrets), and the
+#     release job never runs the toolchain;
+#   - the toolchain archive is checked against JIELI_TOOLCHAIN_SHA256 once that is set (the first run prints the hash
+#     it got: pin it below).
 name: Firmware
 on:
   push:
@@ -43,6 +47,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install Pillow
+      - name: Clang and wasm-ld (the editor's browser preview)
+        run: sudo apt-get install -y --no-install-recommends lld
 
       - name: Version
         id: ver
@@ -120,15 +126,46 @@ jobs:
             sha256sum -c sdk.txt
           fi
 
-      - name: Build
+      # ---- everything the JieLi binaries run in: a container built now (with network), then run without any
+      - name: Build container
+        run: |
+          printf 'FROM python:3.12-slim-bookworm\nRUN pip install --no-cache-dir Pillow\n' > Dockerfile.jekt
+          docker build -q -t jekt-build -f Dockerfile.jekt .
+          rm Dockerfile.jekt
+
+      - name: Build SLOOP and JEKT (no network)
         run: |
           set -o pipefail
-          sh losvik/build.sh 2>&1 | tee build.log
+          python3 losvik/overlay.py build/jekt
+          tc="$(cd "$(dirname "$JIELI_TOOLCHAIN")" && pwd)"
+          sdk="$(cd "$AC79_SDK" && pwd)"
+          run() {   # the JieLi toolchain runs only here: no network, toolchain and SDK read-only, as the runner's user
+            docker run --rm --network none -u "$(id -u):$(id -g)" -e HOME=/tmp \
+              -v "$PWD:/src" -w "/src/$1" -v "$tc:/opt/jieli:ro" -v "$sdk:/opt/ac79:ro" \
+              -e JIELI_TOOLCHAIN=/opt/jieli/toolchain -e AC79_SDK=/opt/ac79 jekt-build sh ./build.sh
+          }
+          run . 2>&1 | tee sloop.log            # 1. SLOOP as it is, to check the toolchain (next step)
+          run build/jekt 2>&1 | tee jekt.log    # 2. JEKT
           # tools/build.py falls back to a text logo ("SLOOP") when the flash overflows: never ship that as JEKT
-          if grep -q "building again with the boot logo as text" build.log; then
+          if grep -q "building again with the boot logo as text" jekt.log; then
             echo "::error::the flash overflowed and the build fell back to SLOOP's text logo; make the JEKT splash smaller (losvik/gen_logo.py)"
             exit 1
           fi
+
+      # ---- the toolchain must make SLOOP's own release, byte for byte (but its build date)
+      - name: Check the toolchain against SLOOP's release
+        run: |
+          ref="docs/firmware/sloop-${{ steps.ver.outputs.version }}.fwsc"
+          [ -f "$ref" ] || { echo "::error::no $ref: SLOOP's package for this version is needed to check the toolchain"; exit 1; }
+          python3 losvik/verify_toolchain.py build/felucca.fwsc "$ref"
+
+      # ---- the site (no JieLi binary here: the browser preview is built with the runner's own clang)
+      - name: Site
+        run: |
+          v="${{ steps.ver.outputs.version }}"
+          (cd build/jekt && python3 tools/build_preview.py) || echo "::warning::the editor's browser preview was not built"
+          rm -rf build/jekt-site
+          python3 build/jekt/web/make_site.py build/jekt/build/felucca.fwsc "$v" build/jekt-site
 
       - name: Release files
         run: |
