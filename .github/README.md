@@ -1,0 +1,61 @@
+<p align="center"><img src="../losvik/logo/jekt-logo.png" alt="JEKT – Losvik kommune" width="520"></p>
+
+<p align="center"><b>JEKT – Losvik kommune's synth for the M-VAVE FM-1.</b><br>
+Vill, vakker og nådeløs.</p>
+
+---
+
+JEKT is the groovebox firmware **[SLOOP](https://github.com/isod89/sloop-fm1)** by isod89, in the colours of Losvik
+kommune and with the kommune's crest on the boot screen. SLOOP in turn is based on
+**[Felucca](https://github.com/hugelton/Felucca)** by Leo Kuroshita / Hügelton Instruments. Felucca, sloop, jekt:
+three sailing boats, the last one our own, from the coast of northern Norway.
+
+Everything JEKT can do is the work of SLOOP and Felucca: four tracks, twelve synthesis engines, a drum machine,
+sequencer, effects, a web editor. We changed the logo and the colours, and added a pack of sounds from the sea.
+Thank you to isod89, Leo Kuroshita and everyone who has contributed to both projects.
+
+<p align="center"><img src="../losvik/logo/jekt-screens.png" alt="JEKT on the FM-1's screen: boot, ABOUT, tracks and drums" width="560"></p>
+
+## What is different from SLOOP
+
+| | |
+| --- | --- |
+| Boot | The crest, JEKT and LOSVIK KOMMUNE over four waves – and under them: `SLOOP 2.8.5`, `based on felucca` |
+| Colours | The four tracks: fjord, kelp, sand and buoy. The LOSVIK screen palette (the kommune's teal) is the default |
+| ABOUT | `JEKT – BY LOSVIK KOMMUNE`, then a line for each who made it: SLOOP by isod89, Felucca by Leo Kuroshita / Hügelton Instruments, and every credit SLOOP gives; links to SLOOP's source and to this one |
+| Web | The editor and the installer in the same colours |
+| Sounds | The [sea pack](../losvik/sea-pack): waves, foghorn, ship's bell, harmonica, bosun's whistle and dead calm (CC0) |
+
+Otherwise it is SLOOP 2.8.5, bit for bit in the sound. Projects, sounds and settings are the same, and an FM-1 can
+move between SLOOP and JEKT without losing anything.
+
+## Using JEKT
+
+The manuals are SLOOP's, and apply unchanged:
+[Complete guide](../GUIDE.md) · [Manual](../SLOOP.md) · [SLOOP's README](../README.md) ·
+[Guide en français](../DEMARRAGE-RAPIDE-FR.md)
+
+**The sea pack:** open the web editor, go to Samples, and drop the WAV files of one folder in
+[`losvik/sea-pack`](../losvik/sea-pack) on a free slot (USR1–USR4). The root notes are in
+[`pack.json`](../losvik/sea-pack/pack.json).
+
+## Building and maintaining
+
+```bash
+sh losvik/build.sh
+```
+
+See [`losvik/UPSTREAM.md`](../losvik/UPSTREAM.md) for how JEKT sits as a layer over SLOOP without editing a single
+one of SLOOP's files, and how a new SLOOP release is taken in with `sh losvik/sync-upstream.sh`.
+
+## What's next
+
+- A page for installing JEKT on the FM-1 from the browser, and a tutorial in Norwegian and English for use in
+  music teaching – together with [lectio-docs](https://github.com/losol/lectio-docs).
+
+## Licence and trademarks
+
+GPL-3.0-only, like SLOOP and Felucca; see [LICENSING.md](../LICENSING.md) for everything JEKT inherits. Losvik
+kommune's logo and crest belong to Losvik kommune. "Felucca" and "Hügelton Instruments" are names of Hügelton
+Instruments. "M-VAVE" and "FM-1" are trademarks of their respective owners; JEKT is independent firmware and is not
+affiliated with them. No warranty: you install the firmware at your own risk.

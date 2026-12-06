@@ -1,0 +1,124 @@
+{
+ "format": "sloop-pack",
+ "version": 1,
+ "rate": 22050,
+ "default": [
+  "WAVES",
+  "FOGHORN",
+  "SHIPBELL"
+ ],
+ "sounds": [
+  {
+   "name": "WAVES",
+   "title": "Waves",
+   "desc": "Swells rolling in (an ocean drum). Hold a key: low keys are heavy swells, high keys are spray.",
+   "license": "CC0 - VCSL, Ocean Drum (Versilian Studios)",
+   "zones": [
+    {
+     "file": "WAVES/00_m60.wav",
+     "root": 60
+    }
+   ]
+  },
+  {
+   "name": "FOGHORN",
+   "title": "Foghorn",
+   "desc": "A deep horn through the fog (a 16-foot organ pedal).",
+   "license": "CC0 - VCSL, Pipe Organ, quiet pedal (Versilian Studios)",
+   "zones": [
+    {
+     "file": "FOGHORN/00_m36.wav",
+     "root": 36
+    },
+    {
+     "file": "FOGHORN/01_m42.wav",
+     "root": 42
+    },
+    {
+     "file": "FOGHORN/02_m48.wav",
+     "root": 48
+    }
+   ]
+  },
+  {
+   "name": "SHIPBELL",
+   "title": "Ship's bell",
+   "desc": "The watch bell striking on board (tubular bells).",
+   "license": "CC0 - VCSL, Tubular Bells 1 (Versilian Studios)",
+   "zones": [
+    {
+     "file": "SHIPBELL/00_m60.wav",
+     "root": 60
+    },
+    {
+     "file": "SHIPBELL/01_m68.wav",
+     "root": 68
+    },
+    {
+     "file": "SHIPBELL/02_m76.wav",
+     "root": 76
+    }
+   ]
+  },
+  {
+   "name": "HARMONIC",
+   "title": "Harmonica",
+   "desc": "The sailor's pocket organ.",
+   "license": "CC0 - VCSL, Harmonica (Hohner Special 20, C) (Versilian Studios)",
+   "zones": [
+    {
+     "file": "HARMONIC/00_m72.wav",
+     "root": 72
+    },
+    {
+     "file": "HARMONIC/01_m79.wav",
+     "root": 79
+    },
+    {
+     "file": "HARMONIC/02_m88.wav",
+     "root": 88
+    },
+    {
+     "file": "HARMONIC/03_m96.wav",
+     "root": 96
+    }
+   ]
+  },
+  {
+   "name": "WHISTLE",
+   "title": "Bosun's whistle",
+   "desc": "Calls from the deck: a long note, a fall, a pea whistle.",
+   "license": "CC0 - VCSL, Train Whistle (toy) and Ball Whistle (Versilian Studios)",
+   "zones": [
+    {
+     "file": "WHISTLE/00_m60.wav",
+     "root": 60
+    },
+    {
+     "file": "WHISTLE/01_m67.wav",
+     "root": 67
+    },
+    {
+     "file": "WHISTLE/02_m76.wav",
+     "root": 76
+    }
+   ]
+  },
+  {
+   "name": "CALM",
+   "title": "Dead calm",
+   "desc": "A sea like glass: singing glasses, for long chords.",
+   "license": "CC0 - VCSL, Wine Glasses (slow) (Versilian Studios)",
+   "zones": [
+    {
+     "file": "CALM/00_m75.wav",
+     "root": 75
+    },
+    {
+     "file": "CALM/01_m82.wav",
+     "root": 82
+    }
+   ]
+  }
+ ]
+}

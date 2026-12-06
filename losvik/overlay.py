@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""JEKT is SLOOP with Losvik kommune's colours and logo. Nothing of SLOOP's is edited in this repository: this
+script copies the tree to build/jekt/ and makes the edition's changes there, so a new SLOOP merges without
+conflicts (losvik/UPSTREAM.md).
+
+  losvik/overlay.py [DIR]     stage the tree in DIR (default build/jekt) with the changes below applied
+  losvik/overlay.py --check   the same in a temporary directory: do all the changes still apply?
+
+Every change names the exact text it replaces and how many times it must be there. When SLOOP has moved that
+text, the change is reported (all of them, not only the first) and nothing is built: look at the new text in
+the file and update PATCHES. Whole files of ours go in COPIES / GENERATED.
+"""
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+import brand  # noqa: E402
+import gen_logo  # noqa: E402
+
+
+def c_rgb(c):
+    return "RGB(%d, %d, %d)" % tuple(c)
+
+
+def js_rgb(c):
+    return "[%d, %d, %d]" % tuple(c)
+
+
+T = brand.TRACKS
+UP_T = [(40, 124, 255), (30, 204, 112), (255, 198, 24), (255, 98, 26)]          # SLOOP's four tracks
+UP_HEX = ["287cff", "1ecc70", "ffc618", "ff621a"]
+UP_MID = [(26, 82, 170), (20, 136, 76), (170, 132, 16), (170, 66, 18)]
+UP_DIM = [(14, 40, 86), (10, 66, 38), (86, 66, 8), (86, 32, 8)]
+UP_CYAN = [(0, 30, 50), (0, 62, 96), (16, 112, 160), (56, 172, 222), (140, 222, 255)]
+
+
+def arr(cols, f=c_rgb):
+    return ", ".join(f(c) for c in cols)
+
+
+# (file, old, new, count)  -- count: how many times old must be in the file (all are replaced)
+PATCHES = [
+    # ---- the FM-1's screen ---------------------------------------------------------------------------------
+    # the four tracks' colours (full, 2/3, 1/3)
+    ("firmware/src/gfx.c", "TE_COL_DEF[4] = {%s};" % arr(UP_T), "TE_COL_DEF[4] = {%s};" % arr(T), 1),
+    ("firmware/src/gfx.c", "TE_MID_DEF[4] = {%s};" % arr(UP_MID),
+     "TE_MID_DEF[4] = {%s};" % arr([brand.scale(c, 2, 3) for c in T]), 1),
+    ("firmware/src/gfx.c", "TE_DIM_DEF[4] = {%s};" % arr(UP_DIM),
+     "TE_DIM_DEF[4] = {%s};" % arr([brand.scale(c, 1, 3) for c in T]), 1),
+    # MENU > COLOR: CYAN becomes LOSVIK (the same slot: the settings of a SLOOP stay valid here, and ours there)
+    ("firmware/src/gfx.c", '{"CYAN", {%s}},' % arr(UP_CYAN), '{"LOSVIK", {%s}},' % arr(brand.PALETTE), 1),
+    # ... and is the colour of a new FM-1 (was MONO)
+    ("firmware/src/panel.c", "settings.palette = 4;                  /* MONO (default) */",
+     "settings.palette = 2;                  /* LOSVIK (default) */", 1),
+    # the boot screen: under the JEKT logo the whole "SLOOP x.y" (SLOOP shows "x.y" under its own name), then
+    # "based on felucca" as it is
+    ("firmware/src/splash.c", "        v += 6;  ", "        v += 0;  ", 1),
+    # ---- the build -----------------------------------------------------------------------------------------
+    ("tools/build.py", '[tools / "gen_logo.py", GEN / "sloop_logo.h"]',
+     '[SRC / "losvik" / "gen_logo.py", GEN / "sloop_logo.h"]', 1),
+    # ---- the web editor --------------------------------------------------------------------------------------
+    ("web/editor.html", "<title>SLOOP Editor</title>", "<title>JEKT Editor - Losvik kommune</title>", 1),
+    ("web/editor.html", "--t1: #287cff; --t2: #1ecc70; --t3: #ffc618; --t4: #ff621a;",
+     "--t1: %s; --t2: %s; --t3: %s; --t4: %s;" % tuple(brand.hexc(c) for c in T), 1),
+    ("web/editor.html", "TRACKS: [%s]," % arr(UP_T, js_rgb), "TRACKS: [%s]," % arr(T, js_rgb), 1),
+    ("web/editor.html", '["CYAN", [%s]],' % arr(UP_CYAN, js_rgb), '["LOSVIK", [%s]],' % arr(brand.PALETTE, js_rgb), 1),
+    ("web/editor.html", '"#ff621a"', '"%s"' % brand.hexc(T[3]), 2),
+    ("web/editor.html", '<a class="brand" href="#sound" aria-label="SLOOP">',
+     '<a class="brand" href="#sound" aria-label="JEKT, Losvik kommune (SLOOP)">', 1),
+    # SLOOP's test that the editor and the screen have the same four colours: ours
+    ("web/test_web.mjs", "/--t1: #287cff; --t2: #1ecc70; --t3: #ffc618; --t4: #ff621a;/",
+     "/--t1: %s; --t2: %s; --t3: %s; --t4: %s;/" % tuple(brand.hexc(c) for c in T), 1),
+    ("web/test_web.mjs", r"RGB\(40, 124, 255\), RGB\(30, 204, 112\), RGB\(255, 198, 24\), RGB\(255, 98, 26\)",
+     ", ".join(r"RGB\(%d, %d, %d\)" % c for c in T), 1),
+    # ---- the installer page ----------------------------------------------------------------------------------
+    ("web/index_pkg.html", "<title>SLOOP installer</title>", "<title>JEKT installer - Losvik kommune</title>", 1),
+    ("web/index_pkg.html", "--blue: #287cff; --green: #1ecc70; --yellow: #ffc618; --orange: #ff621a;",
+     "--blue: %s; --green: %s; --yellow: %s; --orange: %s;" % tuple(brand.hexc(c) for c in T), 1),
+    ("web/index_pkg.html", '<p class="small">SLOOP is based on Felucca by Leo Kuroshita (@kurogedelic),',
+     '<p class="small">JEKT is <a href="https://github.com/isod89/sloop-fm1" target="_blank" rel="noopener">SLOOP</a> by isod89 '
+     'in the colours of Losvik kommune (<a href="https://github.com/%s" target="_blank" rel="noopener">source</a>); '
+     'everything it does is SLOOP\'s work.<br>\n    SLOOP is based on Felucca by Leo Kuroshita (@kurogedelic),' % brand.REPO, 1),
+    # ---- the site --------------------------------------------------------------------------------------------
+    ("web/make_site.py", 'ONLINE = "%s"' % brand.UPSTREAM_SITE, 'ONLINE = "%s"' % brand.SITE, 1),
+    ("web/make_site.py", '"name": "SLOOP", "short_name": "SLOOP",', '"name": "JEKT", "short_name": "JEKT",', 1),
+    ("web/make_site.py", '"description": "SLOOP for the M-VAVE FM-1:',
+     '"description": "JEKT (SLOOP in the colours of Losvik kommune) for the M-VAVE FM-1:', 1),
+]
+
+# (file, regex, replacement, count): the same, for a block
+ABOUT = r'''cv_text(4, 4, &FONT_L, "JEKT", C_WHITE);
+            cv_text(84, 10, &FONT_S, "BY LOSVIK KOMMUNE", C_HI);
+            for (i = 0; i < 4u; i++)                /* the four tracks, under the name */
+                cv_rect(84 + 34 * (int32_t)i, 30, 32, 3, TE_COL[i]);
+            cv_text(4, 38, &FONT_S, FELUCCA_VERSION, C_HI);
+            cv_text(236 - text_w(&FONT_S, __DATE__), 38, &FONT_S, __DATE__, C_GRAY);   /* build date */
+            cv_text(4, 52, &FONT_S, "SLOOP BY ISOD89", C_HI);
+#if FELUCCA_CPU1
+            {
+                char sv[12];
+                cpu1_supplies(sv);                  /* (2.7) SYSVDD, VDC14 now: 1.38V 1.60V (fm1_sys.h) */
+                cv_text(236 - text_w(&FONT_S, sv), 52, &FONT_S, sv, C_GRAY);
+            }
+#endif
+            cv_text(4, 66, &FONT_S, "GITHUB.COM/ISOD89/SLOOP-FM1", C_AMB);
+            cv_text(4, 80, &FONT_S, "FELUCCA BY LEO KUROSHITA", C_HI);
+            cv_text(4, 94, &FONT_S, "H\xDCGELTON INSTRUMENTS", C_HI);   /* Latin-1 U-umlaut */
+            cv_text(4, 108, &FONT_S, "HUGELTON.COM  @KUROGEDELIC", C_AMB);
+            cv_text(4, 122, &FONT_S, "GPL-3.0, NO WARRANTY", C_HI);
+#if FELUCCA_CPU1                                    /* (the host tests include this file without cpu1.c) */
+            cv_text(236 - text_w(&FONT_S, cpu1_label()), 122, &FONT_S, cpu1_label(), C_AMB);   /* 2 CORES / 1 CORE (cpu1.c) */
+#endif
+            cv_text(4, 136, &FONT_S, "GITHUB.COM/%s", C_AMB);
+            cv_text(4, 149, &FONT_S, "FONT: TERMINUS (OFL)", C_DIM);
+            cv_text(4, 162, &FONT_S, "SAMPLES: VERSILIAN (CC0)", C_DIM);
+            cv_text(4, 175, &FONT_S, "+ SONIC PI (CC0)", C_DIM);
+            cv_text(4, 188, &FONT_S, "PHASE: CRISPYZEBRA (GPL)", C_DIM);
+            cv_text(4, 201, &FONT_S, "VOICE: REF. KLATTSCH (MIT)", C_DIM);''' % brand.REPO.upper()
+
+BLOCKS = [
+    # MENU > ABOUT: JEKT by Losvik kommune, then a line for each who made it (SLOOP: isod89; Felucca: Leo Kuroshita,
+    # Hügelton Instruments; the font, samples and engines as SLOOP credits them), and where the source of this build is
+    ("firmware/src/ui_menu.c", r'cv_text\(4, 4, &FONT_L, "SLOOP", C_WHITE\);.*?"VOICE: REF\. KLATTSCH \(MIT\)", C_DIM\);',
+     lambda: ABOUT, 1),
+    # the editor's logo, top left
+    ("web/editor.html", r'<svg viewBox="44 24 572 186" role="img" aria-hidden="true">.*?</svg>',
+     lambda: gen_logo.inline_svg(), 1),
+]
+
+
+def tracked():
+    out = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=ROOT, capture_output=True, check=True)
+    return [f for f in out.stdout.decode().split("\0") if f and (ROOT / f).is_file()]
+
+
+def stage(dst):
+    dst = Path(dst).resolve()
+    dst.mkdir(parents=True, exist_ok=True)
+    for p in dst.iterdir():                              # (the staged tree's own build/ is kept: the build's cache)
+        if p.name != "build":
+            shutil.rmtree(p) if p.is_dir() and not p.is_symlink() else p.unlink()
+    for f in tracked():
+        (dst / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / f, dst / f)
+    stale = []
+    texts = {}
+
+    def text(f):
+        if f not in texts:
+            texts[f] = (dst / f).read_text(encoding="utf-8")
+        return texts[f]
+
+    for f, old, new, n in PATCHES:
+        have = text(f).count(old)
+        if have != n:
+            stale.append(f"{f}: expected {n} x, found {have} x: {old!r}")
+        else:
+            texts[f] = text(f).replace(old, new)
+    for f, pat, new, n in BLOCKS:
+        have = len(re.findall(pat, text(f), flags=re.S))
+        if have != n:
+            stale.append(f"{f}: expected {n} x, found {have} x: /{pat}/")
+        else:
+            rep = new()
+            texts[f] = re.sub(pat, lambda m: rep, text(f), flags=re.S)
+    if stale:
+        sys.exit("overlay: SLOOP has changed under these changes (see losvik/UPSTREAM.md):\n  " + "\n  ".join(stale))
+    for f, s in texts.items():
+        (dst / f).write_text(s, encoding="utf-8")
+    gen_logo.assets(dst / "assets" / "logo")             # the logo files the site and the docs read
+    gen_logo.icons(dst / "web")                          # the web app's icons
+    print(f"overlay: JEKT staged in {dst} ({len(PATCHES) + len(BLOCKS)} changes in {len(texts)} files)")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--check"]:
+        with tempfile.TemporaryDirectory() as d:
+            stage(d)
+    elif len(sys.argv) <= 2:
+        stage(sys.argv[1] if len(sys.argv) == 2 else ROOT / "build" / "jekt")
+    else:
+        sys.exit(__doc__)
