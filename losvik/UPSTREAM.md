@@ -51,11 +51,19 @@ Needs the same as SLOOP (see `BUILDING.md`): the JieLi toolchain and three files
 kept as the run's artifact). A tag makes a GitHub release:
 
 ```bash
-git tag jekt-2.8.5 && git push origin jekt-2.8.5
+git tag jekt-v0.1.0 && git push origin jekt-v0.1.0
 ```
 
-The tag is `jekt-` and the SLOOP version in `firmware/src/ui.c` (`jekt-2.8.5-2` for a second JEKT build of the same
-SLOOP); the workflow refuses any other. The release holds:
+JEKT has its own version, `VERSION` in `losvik/brand.py` (semver, from 0.1.0), next to SLOOP's:
+
+- a new SLOOP raises at least the minor version (0.1.0 → 0.2.0); a change in our layer alone, the patch (0.1.1);
+- the tag is `jekt-v` and that version, and the workflow refuses any other; the release is named
+  "JEKT 0.1.0 (SLOOP 2.8.5)";
+- the FM-1 shows both on the ABOUT page (`JEKT 0.1.0`, `SLOOP 2.8.5 BY ISOD89`), and the installer page says
+  "JEKT 0.1.0 (SLOOP 2.8.5)". The firmware's own version string stays `SLOOP 2.8.5`: the editor and the installer
+  recognise the firmware by it, so it is never changed.
+
+The release holds:
 
 | File | What |
 | --- | --- |
@@ -95,11 +103,11 @@ The same tag puts the installer and the web editor on **<https://jekt.losol.no/>
 job), with the firmware served from the site itself. Once, in the repository's settings:
 
 1. *Pages*: source **GitHub Actions**, custom domain `jekt.losol.no`, *Enforce HTTPS* (Web MIDI needs https).
-2. *Environments → github-pages → Deployment branches and tags*: add the tag rule `jekt-*` (by default only `main`
+2. *Environments → github-pages → Deployment branches and tags*: add the tag rule `jekt-v*` (by default only `main`
    may deploy, and a release is a tag).
 3. DNS for losol.no: `jekt  CNAME  losol.github.io.`
 
-**For another docs site:** take the files from the release when the site is built (`gh release download jekt-2.8.5`), and
+**For another docs site:** take the files from the release when the site is built (`gh release download jekt-v0.1.0`), and
 serve the `.fwsc` from the site itself. GitHub's release downloads send no CORS headers, so the installer page
 cannot `fetch` them from another origin at run time, and it checks the package's SHA-256 anyway.
 

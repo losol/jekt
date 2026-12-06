@@ -52,7 +52,7 @@ your own risk.
 sh losvik/build.sh
 ```
 
-GitHub Actions builds the firmware on every push, and publishes a release for a tag `jekt-<SLOOP version>`
+GitHub Actions builds the firmware on every push, and publishes a release for a tag `jekt-v<version>`
 (see [`losvik/UPSTREAM.md`](../losvik/UPSTREAM.md#releases)).
 
 See [`losvik/UPSTREAM.md`](../losvik/UPSTREAM.md) for how JEKT sits as a layer over SLOOP without editing a single

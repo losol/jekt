@@ -87,6 +87,7 @@ PATCHES = [
      '<p class="small">JEKT is <a href="https://github.com/isod89/sloop-fm1" target="_blank" rel="noopener">SLOOP</a> by isod89 '
      'in the colours of Losvik kommune (<a href="https://github.com/%s" target="_blank" rel="noopener">source</a>); '
      'everything it does is SLOOP\'s work.<br>\n    SLOOP is based on Felucca by Leo Kuroshita (@kurogedelic),' % brand.REPO, 1),
+    ("web/index_pkg.html", "say(`SLOOP ${meta.version}`);", "say(`JEKT %s (SLOOP ${meta.version})`);" % brand.VERSION, 1),
     # ---- the site --------------------------------------------------------------------------------------------
     ("web/make_site.py", 'ONLINE = "%s"' % brand.UPSTREAM_SITE, 'ONLINE = "%s"' % brand.SITE, 1),
     ("web/make_site.py", '"name": "SLOOP", "short_name": "SLOOP",', '"name": "JEKT", "short_name": "JEKT",', 1),
@@ -102,16 +103,9 @@ ABOUT = r'''cv_text(4, 4, &FONT_L, "JEKT", C_WHITE);
             cv_text(84, 10, &FONT_S, "BY LOSVIK KOMMUNE", C_HI);
             for (i = 0; i < 4u; i++)                /* the four tracks, under the name */
                 cv_rect(84 + 34 * (int32_t)i, 30, 32, 3, TE_COL[i]);
-            cv_text(4, 38, &FONT_S, FELUCCA_VERSION, C_HI);
+            cv_text(4, 38, &FONT_S, "JEKT %s", C_HI);
             cv_text(236 - text_w(&FONT_S, __DATE__), 38, &FONT_S, __DATE__, C_GRAY);   /* build date */
-            cv_text(4, 52, &FONT_S, "SLOOP BY ISOD89", C_HI);
-#if FELUCCA_CPU1
-            {
-                char sv[12];
-                cpu1_supplies(sv);                  /* (2.7) SYSVDD, VDC14 now: 1.38V 1.60V (fm1_sys.h) */
-                cv_text(236 - text_w(&FONT_S, sv), 52, &FONT_S, sv, C_GRAY);
-            }
-#endif
+            cv_text(4, 52, &FONT_S, FELUCCA_VERSION " BY ISOD89", C_HI);
             cv_text(4, 66, &FONT_S, "GITHUB.COM/ISOD89/SLOOP-FM1", C_AMB);
             cv_text(4, 80, &FONT_S, "FELUCCA BY LEO KUROSHITA", C_HI);
             cv_text(4, 94, &FONT_S, "H\xDCGELTON INSTRUMENTS", C_HI);   /* Latin-1 U-umlaut */
@@ -124,8 +118,15 @@ ABOUT = r'''cv_text(4, 4, &FONT_L, "JEKT", C_WHITE);
             cv_text(4, 149, &FONT_S, "FONT: TERMINUS (OFL)", C_DIM);
             cv_text(4, 162, &FONT_S, "SAMPLES: VERSILIAN (CC0)", C_DIM);
             cv_text(4, 175, &FONT_S, "+ SONIC PI (CC0)", C_DIM);
+#if FELUCCA_CPU1
+            {
+                char sv[12];
+                cpu1_supplies(sv);                  /* (2.7) SYSVDD, VDC14 now: 1.38V 1.60V (fm1_sys.h) */
+                cv_text(236 - text_w(&FONT_S, sv), 175, &FONT_S, sv, C_GRAY);
+            }
+#endif
             cv_text(4, 188, &FONT_S, "PHASE: CRISPYZEBRA (GPL)", C_DIM);
-            cv_text(4, 201, &FONT_S, "VOICE: REF. KLATTSCH (MIT)", C_DIM);''' % brand.REPO.upper()
+            cv_text(4, 201, &FONT_S, "VOICE: REF. KLATTSCH (MIT)", C_DIM);''' % (brand.VERSION, brand.REPO.upper())
 
 BLOCKS = [
     # MENU > ABOUT: JEKT by Losvik kommune, then a line for each who made it (SLOOP: isod89; Felucca: Leo Kuroshita,
