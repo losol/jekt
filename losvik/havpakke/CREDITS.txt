@@ -1,0 +1,23 @@
+HAVPAKKEN - lyder fra sjøen til JEKT (Losvik kommune) / sounds of the sea for JEKT
+Laget av / made by losvik/gen_havpakke.py: cut, mono, 22050 Hz, from:
+
+  BOLGER/00_m60.wav  <-  sgossner/VCSL: Membranophones/Other Membranophones/Ocean Drum/OceanDrum_Sus_1_Mid.wav
+  TAKELUR/00_m36.wav  <-  sgossner/VCSL: Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal/NT5_PedalQuiet_C1_rr1.wav
+  TAKELUR/01_m42.wav  <-  sgossner/VCSL: Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal/NT5_PedalQuiet_F#1_rr1.wav
+  TAKELUR/02_m48.wav  <-  sgossner/VCSL: Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal/NT5_PedalQuiet_C2_rr1.wav
+  SKIPSKLK/00_m60.wav  <-  sgossner/VCSL: Idiophones/Struck Idiophones/Tubular Bells 1/chimes_C3_f_rr1.wav
+  SKIPSKLK/01_m68.wav  <-  sgossner/VCSL: Idiophones/Struck Idiophones/Tubular Bells 1/chimes_G#3_ff_rr1.wav
+  SKIPSKLK/02_m76.wav  <-  sgossner/VCSL: Idiophones/Struck Idiophones/Tubular Bells 1/chimes_E4_ff_rr2.wav
+  MUNNSPIL/00_m72.wav  <-  sgossner/VCSL: Aerophones/Free Aerophones/Harmonica-Hohner-Special20-C/Sustains/Normal/Hohner-Special20_Normal_C4.wav
+  MUNNSPIL/01_m79.wav  <-  sgossner/VCSL: Aerophones/Free Aerophones/Harmonica-Hohner-Special20-C/Sustains/Normal/Hohner-Special20_Normal_G4.wav
+  MUNNSPIL/02_m88.wav  <-  sgossner/VCSL: Aerophones/Free Aerophones/Harmonica-Hohner-Special20-C/Sustains/Normal/Hohner-Special20_Normal_E5.wav
+  MUNNSPIL/03_m96.wav  <-  sgossner/VCSL: Aerophones/Free Aerophones/Harmonica-Hohner-Special20-C/Sustains/Normal/Hohner-Special20_Normal_C6.wav
+  PIPE/00_m60.wav  <-  sgossner/VCSL: Aerophones/Edge-blown Aerophones/Train Whistle, Toy/Main_TrainLow_Sus-001.wav
+  PIPE/01_m67.wav  <-  sgossner/VCSL: Aerophones/Edge-blown Aerophones/Train Whistle, Toy/Main_TrainLow_Fall-001.wav
+  PIPE/02_m76.wav  <-  sgossner/VCSL: Aerophones/Edge-blown Aerophones/Ball Whistle/Main_BallWhistle_Long-001.wav
+  HAVBLIKK/00_m75.wav  <-  sgossner/VCSL: Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow/glass1_D#4_Slow_1_Main.wav
+  HAVBLIKK/01_m82.wav  <-  sgossner/VCSL: Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow/glass3_A#4_Slow_1_Main.wav
+
+Alt er CC0 1.0 (public domain): VCSL, Versilian Community Sample Library,
+https://github.com/sgossner/VCSL - takk til Versilian Studios / thanks to Versilian Studios.
+Ingen betingelser; musikken du lager er din. / No conditions; the music you make is yours.
