@@ -7,6 +7,11 @@
 # The tag must start with jekt-<the SLOOP version in firmware/src/ui.c>, so a release never names another version.
 # Needs, on the runner: JieLi's Linux toolchain (pkgman.jieliapp.com, cached after the first run) and three files of
 # the JieLi AC79 SDK (gitee.com, Apache-2.0), checked against the SHA-256 that tools/build.py pins.
+#
+# Security: the toolchain is third-party binaries that run on the runner and compile what goes onto people's FM-1s.
+# So the build job holds nothing worth taking (a read-only token, not left in .git/config; no secrets), the release
+# job never runs the toolchain, and the toolchain archive is checked against JIELI_TOOLCHAIN_SHA256 once that is set
+# (the first run prints the hash it got: check it, then pin it below).
 name: Firmware
 on:
   push:
@@ -21,6 +26,8 @@ concurrency:
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 env:
   SDK_TAG: AC79NN_SDK_V1.2.1_2023-12-13
+  JIELI_TOOLCHAIN_URL: https://pkgman.jieliapp.com/s/linux-toolchain
+  JIELI_TOOLCHAIN_SHA256: ""        # pin after the first run (see "JieLi toolchain" in its log)
   JIELI_TOOLCHAIN: ${{ github.workspace }}/../jieli/toolchain
   AC79_SDK: ${{ github.workspace }}/../ac79
 jobs:
@@ -30,6 +37,8 @@ jobs:
       version: ${{ steps.ver.outputs.version }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -53,10 +62,26 @@ jobs:
         id: tc
         with:
           path: ${{ github.workspace }}/../jieli
-          key: jieli-toolchain-v1
+          key: jieli-toolchain-${{ env.JIELI_TOOLCHAIN_SHA256 || 'unpinned' }}
       - name: JieLi toolchain
         if: steps.tc.outputs.cache-hit != 'true'
-        run: sh tools/get_toolchain.sh "$(dirname "$JIELI_TOOLCHAIN")"
+        run: |
+          # as tools/get_toolchain.sh, but the archive is kept, hashed and (once pinned) checked before it is unpacked
+          set -e
+          dest="$(dirname "$JIELI_TOOLCHAIN")"
+          mkdir -p "$dest"
+          curl -fL --retry 3 -o toolchain.tar.xz "$JIELI_TOOLCHAIN_URL"
+          got="$(sha256sum toolchain.tar.xz | cut -d' ' -f1)"
+          echo "toolchain archive SHA-256: $got"
+          if [ -n "$JIELI_TOOLCHAIN_SHA256" ]; then
+            [ "$got" = "$JIELI_TOOLCHAIN_SHA256" ] || { echo "::error::the JieLi toolchain differs from the pinned one ($got)"; exit 1; }
+          else
+            echo "::warning::the JieLi toolchain is not pinned: set JIELI_TOOLCHAIN_SHA256: $got in .github/workflows/firmware.yml"
+          fi
+          tar -xJf toolchain.tar.xz -C "$dest" --no-same-owner
+          rm toolchain.tar.xz
+          tc="$(ls -d "$dest"/jieli-linux-toolchains-* | sort | tail -1)"
+          ln -sfn "$(basename "$tc")" "$dest/toolchain"
       - name: Toolchain in use
         run: |
           ls -d "$(dirname "$JIELI_TOOLCHAIN")"/jieli-linux-toolchains-* | xargs -n1 basename | tee toolchain.txt
