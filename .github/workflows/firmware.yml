@@ -31,7 +31,8 @@ concurrency:
 env:
   SDK_TAG: AC79NN_SDK_V1.2.1_2023-12-13
   JIELI_TOOLCHAIN_URL: https://pkgman.jieliapp.com/s/linux-toolchain
-  JIELI_TOOLCHAIN_SHA256: ""        # pin after the first run (see "JieLi toolchain" in its log)
+  # the archive whose build of SLOOP 2.8.5 was SLOOP's own release byte for byte (but its date), PR #2's run
+  JIELI_TOOLCHAIN_SHA256: a1545cddbc451a06bac43eb5cd96d831470c42a97c5c0b1f98879a20fc7647bd
   JIELI_TOOLCHAIN: ${{ github.workspace }}/../jieli/toolchain
   AC79_SDK: ${{ github.workspace }}/../ac79
 jobs:
