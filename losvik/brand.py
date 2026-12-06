@@ -3,10 +3,13 @@
 The one place for the names, links and colours of the edition; gen_logo.py and overlay.py read them."""
 
 NAME = "JEKT"
+# JEKT's own version (semver), next to SLOOP's: a new SLOOP raises at least the minor, a change in our layer alone the
+# patch. The firmware's own version string stays SLOOP's ("SLOOP 2.8.5"): the editor and the installer read it.
+VERSION = "0.1.0"
 OWNER = "Losvik kommune"
 TAGLINE = "Vill, vakker og nådeløs"
 REPO = "losol/jekt"
-SITE = "https://losol.github.io/jekt/"
+SITE = "https://jekt.losol.no/"
 UPSTREAM_SITE = "https://isod89.github.io/sloop-fm1/"
 
 # the kommune's colour (the official logo) and white
