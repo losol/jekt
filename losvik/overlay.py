@@ -90,6 +90,9 @@ PATCHES = [
     # ---- the site --------------------------------------------------------------------------------------------
     ("web/make_site.py", 'ONLINE = "%s"' % brand.UPSTREAM_SITE, 'ONLINE = "%s"' % brand.SITE, 1),
     ("web/make_site.py", '"name": "SLOOP", "short_name": "SLOOP",', '"name": "JEKT", "short_name": "JEKT",', 1),
+    # the site's front page (a redirect to the installer)
+    ("web/make_site.py", "<title>SLOOP</title>'", "<title>JEKT - Losvik kommune</title>'", 1),
+    ("web/make_site.py", 'SLOOP installer</a>', 'JEKT installer</a>', 1),
     ("web/make_site.py", '"description": "SLOOP for the M-VAVE FM-1:',
      '"description": "JEKT (SLOOP in the colours of Losvik kommune) for the M-VAVE FM-1:', 1),
 ]

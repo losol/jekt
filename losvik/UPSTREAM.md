@@ -91,7 +91,15 @@ fails and says so: then decide by hand.
 To compare two packages yourself: `python3 losvik/verify_toolchain.py OURS.fwsc docs/firmware/sloop-<version>.fwsc`, or
 `--show PACKAGE.fwsc` for what is in one.
 
-**For a docs site:** take the files from the release when the site is built (`gh release download jekt-2.8.5`), and
+The same tag puts the installer and the web editor on **<https://jekt.losol.no/>** (GitHub Pages, the `pages`
+job), with the firmware served from the site itself. Once, in the repository's settings:
+
+1. *Pages*: source **GitHub Actions**, custom domain `jekt.losol.no`, *Enforce HTTPS* (Web MIDI needs https).
+2. *Environments → github-pages → Deployment branches and tags*: add the tag rule `jekt-*` (by default only `main`
+   may deploy, and a release is a tag).
+3. DNS for losol.no: `jekt  CNAME  losol.github.io.`
+
+**For another docs site:** take the files from the release when the site is built (`gh release download jekt-2.8.5`), and
 serve the `.fwsc` from the site itself. GitHub's release downloads send no CORS headers, so the installer page
 cannot `fetch` them from another origin at run time, and it checks the package's SHA-256 anyway.
 

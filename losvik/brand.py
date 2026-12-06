@@ -6,7 +6,7 @@ NAME = "JEKT"
 OWNER = "Losvik kommune"
 TAGLINE = "Vill, vakker og nådeløs"
 REPO = "losol/jekt"
-SITE = "https://losol.github.io/jekt/"
+SITE = "https://jekt.losol.no/"
 UPSTREAM_SITE = "https://isod89.github.io/sloop-fm1/"
 
 # the kommune's colour (the official logo) and white

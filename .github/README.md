@@ -41,8 +41,10 @@ The manuals are SLOOP's, and apply unchanged:
 
 ## Getting JEKT
 
-The firmware is on the [releases page](https://github.com/losol/jekt/releases): `jekt-<version>.fwsc`, and the
-installer with the web editor in `jekt-<version>-site.zip`. Installing firmware is at your own risk.
+Install it from the browser at **[jekt.losol.no](https://jekt.losol.no/)** (Chrome or Edge, the FM-1 on USB), where
+the web editor is too. The firmware is also on the [releases page](https://github.com/losol/jekt/releases):
+`jekt-<version>.fwsc`, and the installer with the web editor in `jekt-<version>-site.zip`. Installing firmware is at
+your own risk.
 
 ## Building and maintaining
 

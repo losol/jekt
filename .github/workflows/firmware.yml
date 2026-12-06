@@ -1,5 +1,5 @@
 # Build the JEKT firmware (SLOOP with Losvik kommune's layer, losvik/build.sh) and, for a tag jekt-*, publish it as
-# a GitHub release: the package, the installer site, and their SHA-256.
+# a GitHub release (the package, the installer site, and their SHA-256) and put the site on jekt.losol.no (GitHub Pages).
 #
 #   git tag jekt-2.8.5 && git push origin jekt-2.8.5        -> release "JEKT 2.8.5"
 #   git tag jekt-2.8.5-2 ...                                 -> a second JEKT build of the same SLOOP
@@ -166,6 +166,7 @@ jobs:
           (cd build/jekt && python3 tools/build_preview.py) || echo "::warning::the editor's browser preview was not built"
           rm -rf build/jekt-site
           python3 build/jekt/web/make_site.py build/jekt/build/felucca.fwsc "$v" build/jekt-site
+          python3 -c "import sys; sys.path.insert(0, 'losvik'); import brand, urllib.parse; print(urllib.parse.urlparse(brand.SITE).hostname)" > build/jekt-site/CNAME
 
       - name: Release files
         run: |
@@ -181,6 +182,12 @@ jobs:
           name: jekt-${{ steps.ver.outputs.version }}
           path: dist/
           if-no-files-found: error
+
+      - name: Site for GitHub Pages
+        if: startsWith(github.ref, 'refs/tags/jekt-')
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/jekt-site
 
   release:
     if: startsWith(github.ref, 'refs/tags/jekt-')
@@ -224,3 +231,18 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
             --title "JEKT ${{ needs.build.outputs.version }}" --notes-file notes.md --verify-tag
+
+  # the site on jekt.losol.no, once the release is out (the installer serves the package from the site itself)
+  pages:
+    if: startsWith(github.ref, 'refs/tags/jekt-')
+    needs: [build, release]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
