@@ -1,0 +1,164 @@
+# Build the JEKT firmware (SLOOP with Losvik kommune's layer, losvik/build.sh) and, for a tag jekt-*, publish it as
+# a GitHub release: the package, the installer site, and their SHA-256.
+#
+#   git tag jekt-2.8.5 && git push origin jekt-2.8.5        -> release "JEKT 2.8.5"
+#   git tag jekt-2.8.5-2 ...                                 -> a second JEKT build of the same SLOOP
+#
+# The tag must start with jekt-<the SLOOP version in firmware/src/ui.c>, so a release never names another version.
+# Needs, on the runner: JieLi's Linux toolchain (pkgman.jieliapp.com, cached after the first run) and three files of
+# the JieLi AC79 SDK (gitee.com, Apache-2.0), checked against the SHA-256 that tools/build.py pins.
+name: Firmware
+on:
+  push:
+    branches: [main]
+    tags: ["jekt-*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: firmware-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+env:
+  SDK_TAG: AC79NN_SDK_V1.2.1_2023-12-13
+  JIELI_TOOLCHAIN: ${{ github.workspace }}/../jieli/toolchain
+  AC79_SDK: ${{ github.workspace }}/../ac79
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install Pillow
+
+      - name: Version
+        id: ver
+        run: |
+          v="$(sed -n 's/^#define FELUCCA_VERSION "SLOOP \([0-9.]*\)".*/\1/p' firmware/src/ui.c)"
+          [ -n "$v" ] || { echo "::error::no SLOOP version in firmware/src/ui.c"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then
+            case "${GITHUB_REF_NAME}" in
+              "jekt-$v"|"jekt-$v"-*) ;;
+              *) echo "::error::tag ${GITHUB_REF_NAME} does not match the SLOOP version $v (use jekt-$v or jekt-$v-N)"; exit 1 ;;
+            esac
+          fi
+
+      # the toolchain: kept in the cache once fetched, so every build uses the same one
+      - uses: actions/cache@v4
+        id: tc
+        with:
+          path: ${{ github.workspace }}/../jieli
+          key: jieli-toolchain-v1
+      - name: JieLi toolchain
+        if: steps.tc.outputs.cache-hit != 'true'
+        run: sh tools/get_toolchain.sh "$(dirname "$JIELI_TOOLCHAIN")"
+      - name: Toolchain in use
+        run: |
+          ls -d "$(dirname "$JIELI_TOOLCHAIN")"/jieli-linux-toolchains-* | xargs -n1 basename | tee toolchain.txt
+          "$JIELI_TOOLCHAIN/pi32v2/bin/clang" --version | head -1
+
+      # the three SDK files (tools/build.py SDK_SHA256), each checked
+      - name: JieLi AC79 SDK files
+        run: |
+          set -e
+          D="$AC79_SDK/cpu/wl82/tools"
+          mkdir -p "$D/cfg"
+          python3 - "$D" <<'PY' > sdk.txt
+          import re, sys
+          src = open("tools/build.py", encoding="utf-8").read()
+          block = src[src.index("SDK_SHA256 = {"):]
+          block = block[:block.index("}")]
+          for rel, sha in re.findall(r'"([^"]+)":\s*"([0-9a-f]{64})"', block):
+              print(sha + "  " + sys.argv[1] + "/" + rel)       # (two spaces: sha256sum -c)
+          PY
+          cat sdk.txt
+          fetched=1
+          while read -r sha path; do
+            rel="${path#$D/}"
+            curl -fsSL --retry 3 -o "$path" \
+              "https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK/raw/${SDK_TAG}/cpu/wl82/tools/${rel}" || fetched=0
+          done < sdk.txt
+          if [ "$fetched" = 0 ] || ! sha256sum -c sdk.txt; then
+            echo "raw download failed or differs: a sparse clone of the SDK tag instead"
+            rm -rf sdk-clone
+            git clone --depth 1 --branch "$SDK_TAG" --filter=blob:none --sparse \
+              https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git sdk-clone
+            git -C sdk-clone sparse-checkout set cpu/wl82/tools
+            cp sdk-clone/cpu/wl82/tools/uboot.boot sdk-clone/cpu/wl82/tools/cfg_tool.bin "$D/"
+            cp sdk-clone/cpu/wl82/tools/cfg/eq_cfg_hw.bin "$D/cfg/"
+            rm -rf sdk-clone
+            sha256sum -c sdk.txt
+          fi
+
+      - name: Build
+        run: |
+          set -o pipefail
+          sh losvik/build.sh 2>&1 | tee build.log
+          # tools/build.py falls back to a text logo ("SLOOP") when the flash overflows: never ship that as JEKT
+          if grep -q "building again with the boot logo as text" build.log; then
+            echo "::error::the flash overflowed and the build fell back to SLOOP's text logo; make the JEKT splash smaller (losvik/gen_logo.py)"
+            exit 1
+          fi
+
+      - name: Release files
+        run: |
+          v="${{ steps.ver.outputs.version }}"
+          mkdir -p dist
+          cp build/jekt/build/felucca.fwsc "dist/jekt-$v.fwsc"
+          (cd build/jekt-site && zip -qr "../../dist/jekt-$v-site.zip" .)
+          (cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS)
+          cp toolchain.txt dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jekt-${{ steps.ver.outputs.version }}
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/jekt-')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: jekt-${{ needs.build.outputs.version }}
+          path: dist
+      - name: Release notes
+        run: |
+          v="${{ needs.build.outputs.version }}"
+          cat > notes.md <<EOF
+          JEKT $v – Losvik kommune's edition of [SLOOP](https://github.com/isod89/sloop-fm1) $v for the M-VAVE FM-1,
+          based on [Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita / Hügelton Instruments.
+          All the music it makes is SLOOP's and Felucca's work; JEKT changes the logo and the colours.
+
+          | File | What |
+          | --- | --- |
+          | \`jekt-$v.fwsc\` | the firmware package, for the browser installer or M-VAVE's own updater |
+          | \`jekt-$v-site.zip\` | the installer and the web editor, ready to serve over https |
+          | \`SHA256SUMS\` | the SHA-256 of both |
+
+          Built from ${GITHUB_SHA} with the JieLi toolchain $(cat dist/toolchain.txt) and the AC79 SDK files of
+          ${SDK_TAG} (checked against tools/build.py).
+
+          Installing firmware is at your own risk; your projects, sounds and settings are kept, and an FM-1 can go back
+          to SLOOP or to the official firmware at any time (SLOOP's README: Going back).
+
+          \`\`\`
+          $(cat dist/SHA256SUMS)
+          \`\`\`
+          EOF
+          rm dist/toolchain.txt
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
+            --title "JEKT ${{ needs.build.outputs.version }}" --notes-file notes.md --verify-tag

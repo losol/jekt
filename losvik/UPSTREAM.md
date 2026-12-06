@@ -45,6 +45,32 @@ sh losvik/build.sh
 Needs the same as SLOOP (see `BUILDING.md`): the JieLi toolchain and three files from the AC79 SDK. Output:
 `build/jekt/build/felucca.fwsc` and the installer site in `build/jekt-site/`.
 
+## Releases
+
+`.github/workflows/firmware.yml` builds the firmware on every push to `main` and every pull request (the files are
+kept as the run's artifact). A tag makes a GitHub release:
+
+```bash
+git tag jekt-2.8.5 && git push origin jekt-2.8.5
+```
+
+The tag is `jekt-` and the SLOOP version in `firmware/src/ui.c` (`jekt-2.8.5-2` for a second JEKT build of the same
+SLOOP); the workflow refuses any other. The release holds:
+
+| File | What |
+| --- | --- |
+| `jekt-<version>.fwsc` | the firmware package |
+| `jekt-<version>-site.zip` | the installer and the web editor, as `losvik/build.sh` makes them |
+| `SHA256SUMS` | the SHA-256 of both |
+
+The runner fetches JieLi's toolchain (kept in the Actions cache after the first run, so later builds use the same
+one) and the three AC79 SDK files from gitee, checked against the SHA-256 that `tools/build.py` pins. If the flash
+overflows, `tools/build.py` would fall back to SLOOP's text logo; the workflow fails instead.
+
+**For a docs site:** take the files from the release when the site is built (`gh release download jekt-2.8.5`), and
+serve the `.fwsc` from the site itself. GitHub's release downloads send no CORS headers, so the installer page
+cannot `fetch` them from another origin at run time, and it checks the package's SHA-256 anyway.
+
 ## What JEKT changes – and what it doesn't
 
 Changes: the boot screen, the ABOUT page (JEKT by Losvik kommune, with a line for SLOOP's and Felucca's authors), the four track colours, the screen palette
