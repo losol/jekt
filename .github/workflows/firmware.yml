@@ -1,0 +1,226 @@
+# Build the JEKT firmware (SLOOP with Losvik kommune's layer, losvik/build.sh) and, for a tag jekt-*, publish it as
+# a GitHub release: the package, the installer site, and their SHA-256.
+#
+#   git tag jekt-2.8.5 && git push origin jekt-2.8.5        -> release "JEKT 2.8.5"
+#   git tag jekt-2.8.5-2 ...                                 -> a second JEKT build of the same SLOOP
+#
+# The tag must start with jekt-<the SLOOP version in firmware/src/ui.c>, so a release never names another version.
+# Needs, on the runner: JieLi's Linux toolchain (pkgman.jieliapp.com, cached after the first run) and three files of
+# the JieLi AC79 SDK (gitee.com, Apache-2.0), checked against the SHA-256 that tools/build.py pins.
+#
+# Security: the toolchain is third-party binaries that compile what goes onto people's FM-1s. So:
+#   - it runs only in a container with no network, the toolchain and SDK mounted read-only;
+#   - the same toolchain first builds SLOOP untouched, and that package must be SLOOP's own release
+#     (docs/firmware/sloop-<version>.fwsc) byte for byte, but its build date (losvik/verify_toolchain.py);
+#   - the build job holds nothing worth taking (a read-only token, not left in .git/config; no secrets), and the
+#     release job never runs the toolchain;
+#   - the toolchain archive is checked against JIELI_TOOLCHAIN_SHA256 once that is set (the first run prints the hash
+#     it got: pin it below).
+name: Firmware
+on:
+  push:
+    branches: [main]
+    tags: ["jekt-*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: firmware-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+env:
+  SDK_TAG: AC79NN_SDK_V1.2.1_2023-12-13
+  JIELI_TOOLCHAIN_URL: https://pkgman.jieliapp.com/s/linux-toolchain
+  JIELI_TOOLCHAIN_SHA256: ""        # pin after the first run (see "JieLi toolchain" in its log)
+  JIELI_TOOLCHAIN: ${{ github.workspace }}/../jieli/toolchain
+  AC79_SDK: ${{ github.workspace }}/../ac79
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install Pillow
+      - name: Clang and wasm-ld (the editor's browser preview)
+        run: sudo apt-get install -y --no-install-recommends lld
+
+      - name: Version
+        id: ver
+        run: |
+          v="$(sed -n 's/^#define FELUCCA_VERSION "SLOOP \([0-9.]*\)".*/\1/p' firmware/src/ui.c)"
+          [ -n "$v" ] || { echo "::error::no SLOOP version in firmware/src/ui.c"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then
+            case "${GITHUB_REF_NAME}" in
+              "jekt-$v"|"jekt-$v"-*) ;;
+              *) echo "::error::tag ${GITHUB_REF_NAME} does not match the SLOOP version $v (use jekt-$v or jekt-$v-N)"; exit 1 ;;
+            esac
+          fi
+
+      # the toolchain: kept in the cache once fetched, so every build uses the same one
+      - uses: actions/cache@v4
+        id: tc
+        with:
+          path: ${{ github.workspace }}/../jieli
+          key: jieli-toolchain-${{ env.JIELI_TOOLCHAIN_SHA256 || 'unpinned' }}
+      - name: JieLi toolchain
+        if: steps.tc.outputs.cache-hit != 'true'
+        run: |
+          # as tools/get_toolchain.sh, but the archive is kept, hashed and (once pinned) checked before it is unpacked
+          set -e
+          dest="$(dirname "$JIELI_TOOLCHAIN")"
+          mkdir -p "$dest"
+          curl -fL --retry 3 -o toolchain.tar.xz "$JIELI_TOOLCHAIN_URL"
+          got="$(sha256sum toolchain.tar.xz | cut -d' ' -f1)"
+          echo "toolchain archive SHA-256: $got"
+          if [ -n "$JIELI_TOOLCHAIN_SHA256" ]; then
+            [ "$got" = "$JIELI_TOOLCHAIN_SHA256" ] || { echo "::error::the JieLi toolchain differs from the pinned one ($got)"; exit 1; }
+          else
+            echo "::warning::the JieLi toolchain is not pinned: set JIELI_TOOLCHAIN_SHA256: $got in .github/workflows/firmware.yml"
+          fi
+          tar -xJf toolchain.tar.xz -C "$dest" --no-same-owner
+          rm toolchain.tar.xz
+          tc="$(ls -d "$dest"/jieli-linux-toolchains-* | sort | tail -1)"
+          ln -sfn "$(basename "$tc")" "$dest/toolchain"
+      - name: Toolchain in use
+        run: |
+          ls -d "$(dirname "$JIELI_TOOLCHAIN")"/jieli-linux-toolchains-* | xargs -n1 basename | tee toolchain.txt
+          "$JIELI_TOOLCHAIN/pi32v2/bin/clang" --version | head -1
+
+      # the three SDK files (tools/build.py SDK_SHA256), each checked
+      - name: JieLi AC79 SDK files
+        run: |
+          set -e
+          D="$AC79_SDK/cpu/wl82/tools"
+          mkdir -p "$D/cfg"
+          python3 - "$D" <<'PY' > sdk.txt
+          import re, sys
+          src = open("tools/build.py", encoding="utf-8").read()
+          block = src[src.index("SDK_SHA256 = {"):]
+          block = block[:block.index("}")]
+          for rel, sha in re.findall(r'"([^"]+)":\s*"([0-9a-f]{64})"', block):
+              print(sha + "  " + sys.argv[1] + "/" + rel)       # (two spaces: sha256sum -c)
+          PY
+          cat sdk.txt
+          fetched=1
+          while read -r sha path; do
+            rel="${path#$D/}"
+            curl -fsSL --retry 3 -o "$path" \
+              "https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK/raw/${SDK_TAG}/cpu/wl82/tools/${rel}" || fetched=0
+          done < sdk.txt
+          if [ "$fetched" = 0 ] || ! sha256sum -c sdk.txt; then
+            echo "raw download failed or differs: a sparse clone of the SDK tag instead"
+            rm -rf sdk-clone
+            git clone --depth 1 --branch "$SDK_TAG" --filter=blob:none --sparse \
+              https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git sdk-clone
+            git -C sdk-clone sparse-checkout set cpu/wl82/tools
+            cp sdk-clone/cpu/wl82/tools/uboot.boot sdk-clone/cpu/wl82/tools/cfg_tool.bin "$D/"
+            cp sdk-clone/cpu/wl82/tools/cfg/eq_cfg_hw.bin "$D/cfg/"
+            rm -rf sdk-clone
+            sha256sum -c sdk.txt
+          fi
+
+      # ---- everything the JieLi binaries run in: a container built now (with network), then run without any
+      - name: Build container
+        run: |
+          printf 'FROM python:3.12-slim-bookworm\nRUN pip install --no-cache-dir Pillow\n' > Dockerfile.jekt
+          docker build -q -t jekt-build -f Dockerfile.jekt .
+          rm Dockerfile.jekt
+
+      - name: Build SLOOP and JEKT (no network)
+        run: |
+          set -o pipefail
+          python3 losvik/overlay.py build/jekt
+          tc="$(cd "$(dirname "$JIELI_TOOLCHAIN")" && pwd)"
+          sdk="$(cd "$AC79_SDK" && pwd)"
+          run() {   # the JieLi toolchain runs only here: no network, toolchain and SDK read-only, as the runner's user
+            docker run --rm --network none -u "$(id -u):$(id -g)" -e HOME=/tmp \
+              -v "$PWD:/src" -w "/src/$1" -v "$tc:/opt/jieli:ro" -v "$sdk:/opt/ac79:ro" \
+              -e JIELI_TOOLCHAIN=/opt/jieli/toolchain -e AC79_SDK=/opt/ac79 jekt-build sh ./build.sh
+          }
+          run . 2>&1 | tee sloop.log            # 1. SLOOP as it is, to check the toolchain (next step)
+          run build/jekt 2>&1 | tee jekt.log    # 2. JEKT
+          # tools/build.py falls back to a text logo ("SLOOP") when the flash overflows: never ship that as JEKT
+          if grep -q "building again with the boot logo as text" jekt.log; then
+            echo "::error::the flash overflowed and the build fell back to SLOOP's text logo; make the JEKT splash smaller (losvik/gen_logo.py)"
+            exit 1
+          fi
+
+      # ---- the toolchain must make SLOOP's own release, byte for byte (but its build date)
+      - name: Check the toolchain against SLOOP's release
+        run: |
+          ref="docs/firmware/sloop-${{ steps.ver.outputs.version }}.fwsc"
+          [ -f "$ref" ] || { echo "::error::no $ref: SLOOP's package for this version is needed to check the toolchain"; exit 1; }
+          python3 losvik/verify_toolchain.py build/felucca.fwsc "$ref"
+
+      # ---- the site (no JieLi binary here: the browser preview is built with the runner's own clang)
+      - name: Site
+        run: |
+          v="${{ steps.ver.outputs.version }}"
+          (cd build/jekt && python3 tools/build_preview.py) || echo "::warning::the editor's browser preview was not built"
+          rm -rf build/jekt-site
+          python3 build/jekt/web/make_site.py build/jekt/build/felucca.fwsc "$v" build/jekt-site
+
+      - name: Release files
+        run: |
+          v="${{ steps.ver.outputs.version }}"
+          mkdir -p dist
+          cp build/jekt/build/felucca.fwsc "dist/jekt-$v.fwsc"
+          (cd build/jekt-site && zip -qr "../../dist/jekt-$v-site.zip" .)
+          (cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS)
+          cp toolchain.txt dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jekt-${{ steps.ver.outputs.version }}
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/jekt-')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: jekt-${{ needs.build.outputs.version }}
+          path: dist
+      - name: Release notes
+        run: |
+          v="${{ needs.build.outputs.version }}"
+          cat > notes.md <<EOF
+          JEKT $v – Losvik kommune's edition of [SLOOP](https://github.com/isod89/sloop-fm1) $v for the M-VAVE FM-1,
+          based on [Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita / Hügelton Instruments.
+          All the music it makes is SLOOP's and Felucca's work; JEKT changes the logo and the colours.
+
+          | File | What |
+          | --- | --- |
+          | \`jekt-$v.fwsc\` | the firmware package, for the browser installer or M-VAVE's own updater |
+          | \`jekt-$v-site.zip\` | the installer and the web editor, ready to serve over https |
+          | \`SHA256SUMS\` | the SHA-256 of both |
+
+          Built from ${GITHUB_SHA} with the JieLi toolchain $(cat dist/toolchain.txt) and the AC79 SDK files of
+          ${SDK_TAG} (checked against tools/build.py).
+
+          Installing firmware is at your own risk; your projects, sounds and settings are kept, and an FM-1 can go back
+          to SLOOP or to the official firmware at any time (SLOOP's README: Going back).
+
+          \`\`\`
+          $(cat dist/SHA256SUMS)
+          \`\`\`
+          EOF
+          rm dist/toolchain.txt
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
+            --title "JEKT ${{ needs.build.outputs.version }}" --notes-file notes.md --verify-tag

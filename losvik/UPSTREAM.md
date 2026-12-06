@@ -45,6 +45,56 @@ sh losvik/build.sh
 Needs the same as SLOOP (see `BUILDING.md`): the JieLi toolchain and three files from the AC79 SDK. Output:
 `build/jekt/build/felucca.fwsc` and the installer site in `build/jekt-site/`.
 
+## Releases
+
+`.github/workflows/firmware.yml` builds the firmware on every push to `main` and every pull request (the files are
+kept as the run's artifact). A tag makes a GitHub release:
+
+```bash
+git tag jekt-2.8.5 && git push origin jekt-2.8.5
+```
+
+The tag is `jekt-` and the SLOOP version in `firmware/src/ui.c` (`jekt-2.8.5-2` for a second JEKT build of the same
+SLOOP); the workflow refuses any other. The release holds:
+
+| File | What |
+| --- | --- |
+| `jekt-<version>.fwsc` | the firmware package |
+| `jekt-<version>-site.zip` | the installer and the web editor, as `losvik/build.sh` makes them |
+| `SHA256SUMS` | the SHA-256 of both |
+
+The runner fetches JieLi's toolchain (kept in the Actions cache after the first run, so later builds use the same
+one) and the three AC79 SDK files from gitee, checked against the SHA-256 that `tools/build.py` pins. If the flash
+overflows, `tools/build.py` would fall back to SLOOP's text logo; the workflow fails instead.
+
+### The toolchain is not trusted
+
+JieLi's toolchain is third-party binaries that compile what goes onto people's FM-1s, fetched from JieLi's server.
+The workflow guards against a tampered one in four ways:
+
+1. **It must make SLOOP's own release.** The same toolchain first builds SLOOP untouched, and
+   `losvik/verify_toolchain.py` compares that package with the one SLOOP publishes
+   (`docs/firmware/sloop-<version>.fwsc`): the flash head, the app and the update loader must be the same byte for
+   byte, except the 11-byte build date on the ABOUT page. A compiler that changed one instruction fails the build.
+   JEKT is then built by a toolchain that makes exactly what SLOOP's author shipped.
+2. **It never has a network.** The toolchain runs only in a container started with `--network none`, with the
+   toolchain and the SDK read-only, as the runner's own user.
+3. **There is nothing to take.** The build job has a read-only token, not left in `.git/config`, and no secrets; the
+   release job, which can write, never runs the toolchain.
+4. **It can be pinned.** The archive is hashed before it is unpacked. The first run prints the hash; set
+   `JIELI_TOOLCHAIN_SHA256` in `.github/workflows/firmware.yml` to it, and a changed archive stops the build.
+
+Check 1 needs SLOOP's package for the version being built. When upstream moves to a new version without publishing
+its package in `docs/firmware/`, or JieLi changes the toolchain so that it no longer makes SLOOP's bytes, the build
+fails and says so: then decide by hand.
+
+To compare two packages yourself: `python3 losvik/verify_toolchain.py OURS.fwsc docs/firmware/sloop-<version>.fwsc`, or
+`--show PACKAGE.fwsc` for what is in one.
+
+**For a docs site:** take the files from the release when the site is built (`gh release download jekt-2.8.5`), and
+serve the `.fwsc` from the site itself. GitHub's release downloads send no CORS headers, so the installer page
+cannot `fetch` them from another origin at run time, and it checks the package's SHA-256 anyway.
+
 ## What JEKT changes – and what it doesn't
 
 Changes: the boot screen, the ABOUT page (JEKT by Losvik kommune, with a line for SLOOP's and Felucca's authors), the four track colours, the screen palette

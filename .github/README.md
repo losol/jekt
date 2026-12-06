@@ -39,11 +39,19 @@ The manuals are SLOOP's, and apply unchanged:
 [`losvik/sea-pack`](../losvik/sea-pack) on a free slot (USR1–USR4). The root notes are in
 [`pack.json`](../losvik/sea-pack/pack.json).
 
+## Getting JEKT
+
+The firmware is on the [releases page](https://github.com/losol/jekt/releases): `jekt-<version>.fwsc`, and the
+installer with the web editor in `jekt-<version>-site.zip`. Installing firmware is at your own risk.
+
 ## Building and maintaining
 
 ```bash
 sh losvik/build.sh
 ```
+
+GitHub Actions builds the firmware on every push, and publishes a release for a tag `jekt-<SLOOP version>`
+(see [`losvik/UPSTREAM.md`](../losvik/UPSTREAM.md#releases)).
 
 See [`losvik/UPSTREAM.md`](../losvik/UPSTREAM.md) for how JEKT sits as a layer over SLOOP without editing a single
 one of SLOOP's files, and how a new SLOOP release is taken in with `sh losvik/sync-upstream.sh`.
