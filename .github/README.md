@@ -52,7 +52,6 @@ one of SLOOP's files, and how a new SLOOP release is taken in with `sh losvik/sy
 
 - A page for installing JEKT on the FM-1 from the browser, and a tutorial in Norwegian and English for use in
   music teaching – together with [lectio-docs](https://github.com/losol/lectio-docs).
-  See [the brief](../losvik/LECTIO-BRIEF.md).
 
 ## Licence and trademarks
 
