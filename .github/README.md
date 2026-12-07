@@ -38,7 +38,9 @@ minutes, then compares it with JEKT DEMO.
 
 **JEKT START and JEKT DEMO:** after installing, open the editor's *Projects* page and connect the FM-1.
 **Load JEKT START** puts the ship's bell, the foghorn, the harmonica and the waves in USR1–USR4 and on the tracks,
-with no notes. **Load JEKT DEMO** loads the same sounds and a song made with them, in the sections A–D.
+with no notes. **Load JEKT DEMO** loads the same sounds and a song made with them, in the sections A–D. Both also
+put **JEKT LYDER** in the user presets U17–U32: sixteen sounds with names from Losvik and the sea (LOSVIK, FYR,
+NORDLYS, NORDSJO, SJOMANNSKOR, TREKKSPILL, KAI, BRYGGE, ISFLAK, MAAKE, HAVBUNN, ANKER, TIDEVANN, BOELGE, STORM, REGN).
 
 The manuals are SLOOP's, and apply unchanged:
 [Complete guide](../GUIDE.md) · [Manual](../SLOOP.md) · [SLOOP's README](../README.md) ·
