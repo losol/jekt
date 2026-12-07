@@ -26,7 +26,8 @@ same sounds, and compare.
 3. Click **Next: load JEKT START**. The editor opens on the *Projects* page. Connect the FM-1 there, and press
    **Load JEKT START**.
 
-> JEKT START replaces the samples, the song parts and the loop on the FM-1. Your own saved sounds are kept.
+> JEKT START replaces the samples, the song parts and the loop on the FM-1, and puts the JEKT sounds in U17–U32. Your
+> own saved sounds in U01–U16 are kept.
 > You can load it again whenever you want a fresh start.
 
 ## 2. Play with the sounds
@@ -116,6 +117,11 @@ you borrow for your own song? (Load your song file again, and try it.)
 
 ## Next
 
+- **The JEKT sounds:** select a track, and turn **PRESETS** to the very end, past the factory sounds. There are 16
+  sounds named after Losvik and the sea: LOSVIK, FYR (lighthouse), NORDLYS (northern lights), NORDSJO (the North
+  Sea), SJOMANNSKOR (sailors' choir), TREKKSPILL (accordion), KAI (quay), BRYGGE (wharf), ISFLAK (ice floe), MAAKE
+  (gull), HAVBUNN (seabed), ANKER (anchor), TIDEVANN (tide), BOELGE (wave), STORM and REGN (rain). Which one sounds
+  like its name?
 - **Chords with one finger:** select track 1, hold **SEL** and turn **KNOB 1** to *TRIAD*. Each white key is now a
   chord that fits the song.
 - **Effects:** hold **FX** and press a key while the song plays.

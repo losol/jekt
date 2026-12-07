@@ -4,8 +4,9 @@
 // - the staged editor's whole script still compiles with the JEKT START code in it
 // - jekt-start.sloopsong (the loop alone) and jekt-demo.sloopsong (the loop, A..D, a valid order) read as SLOOP song
 //   files (the editor's songObjects), and their sample slots are whole (as jektStart checks them), the sea pack's
-// - jektStart, against the editor's mock FM-1: the slots written whole (SMP_BEGIN / WRITE / END), then the song
-//   (here a stand-in: the mock keeps its projects as JSON, not in the FM-1's format)
+// - both bring JEKT LYDER, the same sixteen user presets U17..U32
+// - jektStart, against the editor's mock FM-1: the slots written whole (SMP_BEGIN / WRITE / END), JEKT LYDER (UP_PUT),
+//   then the song (here a stand-in: the mock keeps its projects as JSON, not in the FM-1's format)
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import vm from "node:vm";
@@ -39,6 +40,7 @@ const slotNames = (file) => (file.samples || []).map((s) => {
   return whole && magic === 0x504D5346 ? String.fromCharCode(...d.slice(8, 16)).replace(/\0+$/, "") : "?";
 });
 const SLOTS = "SHIPBELL,FOGHORN,HARMONIC,WAVES";
+const SOUNDS = "LOSVIK,FYR,NORDLYS,NORDSJO,SJOMANNSKOR,TREKKSPILL,KAI,BRYGGE,ISFLAK,MAAKE,HAVBUNN,ANKER,TIDEVANN,BOELGE,STORM,REGN";
 const songOf = (file) => { try { return E.songObjects(file); } catch (e) { console.error(e); return null; } };
 
 /* JEKT START: the loop only (so a load empties A..D), the sounds, no order */
@@ -60,6 +62,12 @@ const names = slotNames(file);
 ok(names.join() === SLOTS && JSON.stringify(file.samples) === JSON.stringify(start.samples),
   "start: JEKT DEMO's sample slots: the same as JEKT START's");
 
+/* JEKT LYDER: U17..U32, in both files the same */
+const ps = start.presets || [];
+ok(ps.map((p) => p.name).join() === SOUNDS && ps.every((p, i) => p.slot === 16 + i && p.p.length === ps[0].p.length
+  && p.p.length >= 8 && p.pattern.length === 16 && /^[A-Z]{1,12}$/.test(p.name)) && JSON.stringify(file.presets) === JSON.stringify(ps),
+  `start: JEKT LYDER in U17..U32, in both files: ${ps.length} sounds`);
+
 /* jektStart against the mock: the slots, then songLoad (a stub here) */
 const m = E.makeMockDevice({ auto: false });
 const inp = [...m.access.inputs.values()][0], out = [...m.access.outputs.values()][0];
@@ -74,5 +82,8 @@ const info = err ? null : E.parse[E.CMD.SMP_INFO](await link.request(E.req.smpIn
 const slots = info ? (info.slots || []) : [];
 ok(!err && loaded === file && slots.length >= 4 && slots.slice(0, 4).map((s) => s.name).join() === names.join(),
   "start: jektStart writes USR1..4 (the mock reads them back), then loads the song");
+const ul = err ? null : E.parse[E.CMD.UP_LIST](await link.request(E.req.upList(16, 16)));
+ok(!!ul && ul.slots.map((u) => u.name).join() === SOUNDS && ul.slots.every((u, i) => u.used && u.engine === ps[i].engine),
+  "start: jektStart writes JEKT LYDER to U17..U32 (the mock lists them)");
 link.close(); m.stop();
 process.exit(failed ? 1 : 0);

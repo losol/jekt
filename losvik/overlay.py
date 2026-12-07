@@ -139,16 +139,21 @@ START_CARD = """      <!-- JEKT START and JEKT DEMO (losvik/overlay.py) -->
           2 foghorn, 3 waves, 4 drums; the harmonica waits in USR3), in A minor, and no notes yet. <b>JEKT DEMO</b> is a
           song made with them, four sections A&ndash;D (HAVN, UT, STORM, HJEM) in the song order: listen to it, and borrow
           from it.</p>
-        <p class="dim">Both replace the sample slots USR1&ndash;USR4, the sections A&ndash;D and the loop on the FM-1
-          (stop it first; save a backup or export your song if you want it back). Your user presets and settings are
-          kept.</p>
+        <p class="dim">Both bring <b>JEKT LYDER</b> too: sixteen sounds with names from Losvik (LOSVIK, FYR, NORDLYS,
+          KAI, MAAKE, STORM&hellip;) in the user presets U17&ndash;U32. Turn PRESETS past the factory sounds to find
+          them.</p>
+        <p class="dim">Both replace the sample slots USR1&ndash;USR4, the user presets U17&ndash;U32, the sections
+          A&ndash;D and the loop on the FM-1 (stop it first; save a backup or export your song if you want it back).
+          Your user presets U01&ndash;U16 and your settings are kept.</p>
         <p class="bar"><button id="js-load" class="pri" data-ic="symbol_upload">Load JEKT START</button>
           <button id="jd-load" data-ic="symbol_upload">Load JEKT DEMO</button></p>
       </div>
 """
 START_JS = """/* JEKT START and JEKT DEMO (losvik/overlay.py, losvik/starter/make_start.mjs): a SLOOP song file each, with the
-   sample slots in "samples" (backup objects 32..35), next to the editor, or on the site for the offline editor. The
-   slots first (as backupRestore writes them), then the song (songLoad: START has the loop only, so A..D are emptied) */
+   sample slots in "samples" (backup objects 32..35) and JEKT LYDER in "presets" (user preset patches, U17..U32), next
+   to the editor, or on the site for the offline editor. The slots first (as backupRestore writes them), then the
+   presets (UP_PUT, as the USER page puts one), then the song (songLoad: START has the loop only, so A..D are
+   emptied) */
 async function jektStartFetch(name) {
   for (const u of [name, "%swebapp/editor/" + name]) {
     try { const r = await fetch(new URL(u, location.href)); if (r.ok) return await r.json(); } catch (e) { /* the next */ }
@@ -162,6 +167,11 @@ async function jektStart(rq, file, progress = () => {}) {
     if (!BK.SAMPLES.includes(o.id) || d.length !== o.len || crc32(d) !== (o.crc >>> 0) || d.length <= SMP.DATA_OFF)
       throw new BackupError("songBadFile", `sample ${o.id}: damaged`);
     return [o.id - 32, d];
+  });
+  const ups = (file.presets || []).map((pt) => {
+    if (!(pt.slot >= 16 && pt.slot < 32) || !Array.isArray(pt.p) || !pt.name || pt.name !== upName(pt.name))
+      throw new BackupError("songBadFile", `preset ${pt.slot}: damaged`);
+    return pt;
   });
   const total = smp.reduce((s, [, d]) => s + d.length - SMP.DATA_OFF, 0) || 1;
   let done = 0;
@@ -178,17 +188,23 @@ async function jektStart(rq, file, progress = () => {}) {
     r = parse[CMD.SMP_END](await rq(req.smpEnd(k, d.subarray(0, SMP.HDR_LEN)), { timeout: 2000, retries: 0 }));
     if (r.rc) throw new BackupError("bkWrite", `USR${k + 1} end rc ${r.rc}`);
   }
+  for (const pt of ups) {
+    const rc = await bank.put(rq, pt.slot, pt);
+    if (rc === 3) throw new BackupError("bkStop", "stop the song first");
+    if (rc) throw new BackupError("bkWrite", `U${pt.slot + 1} rc ${rc}`);
+  }
   await songLoadUI(file, progress);
 }
 for (const [id, name, what] of [["js-load", "%s", "JEKT START"], ["jd-load", "%s", "JEKT DEMO"]])
   $(id).addEventListener("click", async () => {
-    if (!dev || !confirm(`Load ${what}? It replaces the sample slots USR1-USR4, the sections A-D and the loop on the FM-1. Stop the FM-1 first.`)) return;
+    if (!dev || !confirm(`Load ${what}? It replaces the sample slots USR1-USR4, the user presets U17-U32, the sections A-D and the loop on the FM-1. Stop the FM-1 first.`)) return;
     await op(async () => {
       try {
         const file = await jektStartFetch(name);
         await jektStart(rq, file, bkProgress("sfLoading"));
         try { await smpInfo(); renderSamples(); } catch (e) { /* shown by the next action */ }
         renderSlots();
+        try { dev.bank = await bank.list(rq); renderBank(); } catch (e) { /* (the list comes back at the next connect) */ }
         await afterSoundChange("sfLoaded");
         sayK("sfLoaded", file.name);
       } catch (e) { bkReport(e); } finally { $("bk-prog").hidden = true; }
