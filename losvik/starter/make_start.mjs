@@ -1,18 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
-// JEKT START: the song and the sea sounds a new JEKT starts with, as one file the web editor loads
-// (losvik/starter/jekt-start.sloopsong). Run from the repository root, after losvik/check.sh (it needs the
-// generated headers in build/jekt/build/gen):
+// JEKT START and JEKT DEMO, the files the web editor's Load buttons load (losvik/starter/*.sloopsong):
+//   jekt-start.sloopsong  the workshop a new JEKT starts from: the sea sounds on the four tracks, no notes yet
+//   jekt-demo.sloopsong   a song made with them, in four sections (A HAVN, B UT, C STORM, D HJEM)
+// Run from the repository root, after losvik/check.sh (it needs the generated headers in build/jekt/build/gen):
 //
-//   node losvik/starter/make_start.mjs            write losvik/starter/jekt-start.sloopsong and build/starter/preview.wav
+//   node losvik/starter/make_start.mjs            write both, and build/starter/preview.wav (the demo)
 //   node losvik/starter/make_start.mjs --check    fail if the committed file is not what the sources make
 //
 // 1. The four sample slots from the sea pack (losvik/sea-pack), through the web editor's own WAV reader and
 //    buildSlot: USR1 SHIPBELL, USR2 FOGHORN, USR3 HARMONIC, USR4 WAVES.
 // 2. losvik/starter/song.c, compiled with SLOOP's sequencer, projects and arranger, makes the song from them: the
 //    working loop, the sections A..D and their order, byte for byte as the FM-1 stores them, and a preview WAV.
-// 3. Both into one file: a SLOOP song file (web/editor.html songCapture's format, so the editor's own
-//    "Load a song file" reads it too), with the slots in a "samples" list beside it (backup objects 32..35).
+// 3. Each as one file: a SLOOP song file (web/editor.html songCapture's format, so the editor's own "Load a song
+//    file" reads it too), with the slots in a "samples" list beside it (backup objects 32..35). JEKT START has the
+//    working loop only, so loading it empties the sections A..D (songLoad) and keeps the song order.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -21,7 +23,7 @@ import vm from "node:vm";
 
 const ROOT = process.cwd();
 const OUT = join(ROOT, "build", "starter");
-const FILE = join(ROOT, "losvik", "starter", "jekt-start.sloopsong");
+const DIR = join(ROOT, "losvik", "starter");
 const PACK = join(ROOT, "losvik", "sea-pack");
 const GEN = process.env.JEKT_GEN || join(ROOT, "build", "jekt", "build", "gen");
 const SLOTS = ["SHIPBELL", "FOGHORN", "HARMONIC", "WAVES"];   /* USR1..USR4 */
@@ -70,24 +72,27 @@ const obj = (id, f) => {
 const order = new Uint8Array(readFileSync(join(OUT, "order.bin")));
 if (order.length !== E.SONGF.ORDER_LEN) die(`the order is ${order.length} B`);
 
-/* 3. the file */
+/* 3. the files: JEKT START (the workshop: the sounds, an empty loop, the sections emptied) and JEKT DEMO (the song) */
 const sloop = (/#define\s+FELUCCA_VERSION\s+"SLOOP ([\d.]+)"/.exec(readFileSync(join(ROOT, "firmware", "src", "ui.c"), "utf8")) ||
   die("no FELUCCA_VERSION in firmware/src/ui.c"))[1];
-const file = {
-  format: E.SONGF.FORMAT, version: E.SONGF.VERSION, name: "JEKT START", firmware: `SLOOP ${sloop}`,
-  date: "2026-12-06T00:00:00.000Z",                      /* (fixed: the same sources make the same file) */
-  order: E.b64enc(order),
-  objects: [obj(0, "proj0.bin"), obj(2, "projA.bin"), obj(3, "projB.bin"), obj(4, "projC.bin"), obj(5, "projD.bin")],
-  sections: ["HAVN", "UT", "STORM", "HJEM"],
-  samples,
-  credits: "Sounds: CC0, VCSL by Versilian Studios (losvik/sea-pack/CREDITS.txt). Song: JEKT, Losvik kommune.",
+const head = (name) => ({ format: E.SONGF.FORMAT, version: E.SONGF.VERSION, name, firmware: `SLOOP ${sloop}`,
+  date: "2026-12-06T00:00:00.000Z" });                  /* (fixed: the same sources make the same file) */
+const credits = "Sounds: CC0, VCSL by Versilian Studios (losvik/sea-pack/CREDITS.txt). JEKT, Losvik kommune.";
+const files = {
+  "jekt-start.sloopsong": { ...head("JEKT START"), order: null, objects: [obj(0, "start.bin")], samples, credits },
+  "jekt-demo.sloopsong": { ...head("JEKT DEMO"), order: E.b64enc(order),
+    objects: [obj(0, "proj0.bin"), obj(2, "projA.bin"), obj(3, "projB.bin"), obj(4, "projC.bin"), obj(5, "projD.bin")],
+    sections: ["HAVN", "UT", "STORM", "HJEM"], samples, credits },
 };
-const text = JSON.stringify(file) + "\n";
-if (check) {
-  const had = existsSync(FILE) ? readFileSync(FILE, "utf8") : "";
-  if (had !== text) die(`${FILE} is not what the sources make: run node losvik/starter/make_start.mjs and commit it`);
-  console.log("make_start: jekt-start.sloopsong is up to date");
-} else {
-  writeFileSync(FILE, text);
-  console.log(`make_start: ${FILE} (${text.length} B), preview ${join(OUT, "preview.wav")}`);
+for (const [name, file] of Object.entries(files)) {
+  const path = join(DIR, name), text = JSON.stringify(file) + "\n";
+  if (check) {
+    const had = existsSync(path) ? readFileSync(path, "utf8") : "";
+    if (had !== text) die(`${path} is not what the sources make: run node losvik/starter/make_start.mjs and commit it`);
+    console.log(`make_start: ${name} is up to date`);
+  } else {
+    writeFileSync(path, text);
+    console.log(`make_start: ${path} (${text.length} B)`);
+  }
 }
+if (!check) console.log(`make_start: the demo as it plays: ${join(OUT, "preview.wav")}`);
