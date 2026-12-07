@@ -25,11 +25,19 @@ Thank you to isod89, Leo Kuroshita and everyone who has contributed to both proj
 | ABOUT | `JEKT – BY LOSVIK KOMMUNE`, then a line for each who made it: SLOOP by isod89, Felucca by Leo Kuroshita / Hügelton Instruments, and every credit SLOOP gives; links to SLOOP's source and to this one |
 | Web | The editor and the installer in the same colours |
 | Sounds | The [sea pack](../losvik/sea-pack): waves, foghorn, ship's bell, harmonica, bosun's whistle and dead calm (CC0) |
+| JEKT START | A starter song in four parts (HAVN, UT, STORM, HJEM) with the sea sounds, loaded with one button in the editor |
 
 Otherwise it is SLOOP 2.8.5, bit for bit in the sound. Projects, sounds and settings are the same, and an FM-1 can
 move between SLOOP and JEKT without losing anything.
 
 ## Using JEKT
+
+**Start here:** *Make your first song* ([English](../losvik/learn/first-song.en.md),
+[norsk](../losvik/learn/first-song.nb.md)) loads JEKT START, a song about a trip out to sea, and goes from there to a
+song of your own in about 45 minutes.
+
+**JEKT START:** after installing, open the editor's *Projects* page, connect the FM-1 and press **Load JEKT START**.
+It puts the ship's bell, the foghorn, the harmonica and the waves in USR1–USR4, and the song in the sections A–D.
 
 The manuals are SLOOP's, and apply unchanged:
 [Complete guide](../GUIDE.md) · [Manual](../SLOOP.md) · [SLOOP's README](../README.md) ·
@@ -60,8 +68,8 @@ one of SLOOP's files, and how a new SLOOP release is taken in with `sh losvik/sy
 
 ## What's next
 
-- A page for installing JEKT on the FM-1 from the browser, and a tutorial in Norwegian and English for use in
-  music teaching – together with [lectio-docs](https://github.com/losol/lectio-docs).
+- More tutorials in Norwegian and English for music teaching, published with
+  [lectio-docs](https://github.com/losol/lectio-docs) (`losvik/learn/`: one page per file, `.nb.md` and `.en.md`).
 
 ## Licence and trademarks
 

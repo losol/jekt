@@ -20,6 +20,7 @@ $CC -O2 -w -Ibuild/gen -Ifirmware/src -Ifirmware/hal -o build/host/ui_pages_test
 build/host/ui_pages_test build/host | tail -1
 if command -v node >/dev/null; then
     node web/test_web.mjs | tail -1
+    (cd ../.. && node losvik/starter/make_start.mjs --check && node losvik/starter/test_start.mjs)   # JEKT START
 else
     echo "check: no node, the web tests were skipped"
 fi

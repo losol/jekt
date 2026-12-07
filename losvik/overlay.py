@@ -128,6 +128,86 @@ ABOUT = r'''cv_text(4, 4, &FONT_L, "JEKT", C_WHITE);
             cv_text(4, 188, &FONT_S, "PHASE: CRISPYZEBRA (GPL)", C_DIM);
             cv_text(4, 201, &FONT_S, "VOICE: REF. KLATTSCH (MIT)", C_DIM);''' % (brand.VERSION, brand.REPO.upper())
 
+# JEKT START (losvik/starter): the song and the sea sounds a new JEKT starts with, one button in the editor
+# (Projects). The file is served next to the editor; the offline editor fetches it from the site.
+START_FILE = "jekt-start.sloopsong"
+START_CARD = """      <!-- JEKT START (losvik/overlay.py): the song and the sea sounds a new JEKT starts with -->
+      <div class="card" id="jsgroup" hidden>
+        <h2 data-ic="symbol_waves">JEKT START</h2>
+        <p class="dim">The JEKT starter song, four sections A&ndash;D (HAVN, UT, STORM, HJEM) in the song order, and the
+          sea sounds in the sample slots: USR1 ship&rsquo;s bell, USR2 foghorn, USR3 harmonica, USR4 waves. It replaces
+          USR1&ndash;USR4, the sections A&ndash;D and the loop on the FM-1 (stop it first; save a backup if you want
+          them back). Your user presets and settings are kept.</p>
+        <p class="bar"><button id="js-load" class="pri" data-ic="symbol_upload">Load JEKT START</button></p>
+      </div>
+"""
+START_JS = """/* JEKT START (losvik/overlay.py, losvik/starter/make_start.mjs): a SLOOP song file with the sample slots in
+   "samples" (backup objects 32..35), next to the editor, or on the site for the offline editor. The slots first
+   (as backupRestore writes them), then the song (songLoad) */
+const JEKT_START = ["%s", "%swebapp/editor/%s"];
+async function jektStartFetch() {
+  for (const u of JEKT_START) {
+    try { const r = await fetch(new URL(u, location.href)); if (r.ok) return await r.json(); } catch (e) { /* the next */ }
+  }
+  throw new BackupError("songBadFile", "JEKT START not found");
+}
+async function jektStart(rq, file, progress = () => {}) {
+  songObjects(file);                                /* (the song checked before anything is written) */
+  const smp = (file.samples || []).map((o) => {
+    const d = b64dec(o.data || "");
+    if (!BK.SAMPLES.includes(o.id) || d.length !== o.len || crc32(d) !== (o.crc >>> 0) || d.length <= SMP.DATA_OFF)
+      throw new BackupError("songBadFile", `sample ${o.id}: damaged`);
+    return [o.id - 32, d];
+  });
+  const total = smp.reduce((s, [, d]) => s + d.length - SMP.DATA_OFF, 0) || 1;
+  let done = 0;
+  for (const [k, d] of smp) {
+    let r = parse[CMD.SMP_BEGIN](await rq(req.smpBegin(k), { timeout: 1000, retries: 0 }));
+    if (r.rc) throw new BackupError("bkWrite", `USR${k + 1} begin rc ${r.rc}`);
+    const data = d.subarray(SMP.DATA_OFF);
+    for (let off = 0; off < data.length; off += 256) {
+      const w = parse[CMD.SMP_WRITE](await rq(req.smpWrite(k, SMP.DATA_OFF + off, data.subarray(off, off + 256)), { timeout: 1000, retries: 1 }));
+      if (w.rc) throw new BackupError("bkWrite", `USR${k + 1} write rc ${w.rc}`);
+      done += Math.min(256, data.length - off);
+      progress(done, total);
+    }
+    r = parse[CMD.SMP_END](await rq(req.smpEnd(k, d.subarray(0, SMP.HDR_LEN)), { timeout: 2000, retries: 0 }));
+    if (r.rc) throw new BackupError("bkWrite", `USR${k + 1} end rc ${r.rc}`);
+  }
+  await songLoadUI(file, progress);
+}
+$("js-load").addEventListener("click", async () => {
+  if (!dev || !confirm("Load JEKT START? It replaces the sample slots USR1-USR4, the sections A-D and the loop on the FM-1. Stop the FM-1 first.")) return;
+  await op(async () => {
+    try {
+      const file = await jektStartFetch();
+      await jektStart(rq, file, bkProgress("sfLoading"));
+      try { await smpInfo(); renderSamples(); } catch (e) { /* shown by the next action */ }
+      renderSlots();
+      await afterSoundChange("sfLoaded");
+      sayK("sfLoaded", file.name);
+    } catch (e) { bkReport(e); } finally { $("bk-prog").hidden = true; }
+  });
+});
+""" % (START_FILE, brand.SITE, START_FILE)
+
+PATCHES += [
+    # JEKT START: the card on the Projects tab, its code, shown with the song files (protocol 6)
+    ("web/editor.html", "      <!-- 2.7: a song as one file (the LIVE page", START_CARD + "      <!-- 2.7: a song as one file (the LIVE page", 1),
+    ("web/editor.html", '$("bk-file").addEventListener("change", async () => {', START_JS + '$("bk-file").addEventListener("change", async () => {', 1),
+    ("web/editor.html", '  $("sfgroup").hidden = !(dev.info.proto >= 6);',
+     '  $("sfgroup").hidden = $("jsgroup").hidden = !(dev.info.proto >= 6);', 1),
+    # .. the file next to the editor on the site
+    ("web/make_site.py", '    # Optional browser DSP, built separately without the hardware toolchain.\n',
+     '    shutil.copy(HERE.parent / "losvik" / "starter" / "%s", ed / "%s")   # JEKT START (losvik/overlay.py)\n'
+     '    # Optional browser DSP, built separately without the hardware toolchain.\n' % (START_FILE, START_FILE), 1),
+    # .. and the installer's next step
+    ("web/index_pkg.html", '  <a class="ed" href="../editor/" data-t="editor"></a>\n',
+     '  <a class="ed" href="../editor/" data-t="editor"></a>\n'
+     '  <p><a href="../editor/#projects">Next: load JEKT START in the editor (Projects): the starter song and the sea'
+     ' sounds</a></p>\n', 1),
+]
+
 BLOCKS = [
     # MENU > ABOUT: JEKT by Losvik kommune, then a line for each who made it (SLOOP: isod89; Felucca: Leo Kuroshita,
     # Hügelton Instruments; the font, samples and engines as SLOOP credits them), and where the source of this build is

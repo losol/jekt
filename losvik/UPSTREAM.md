@@ -14,6 +14,8 @@ losvik/brand.py        names, links and colours – in one place
 losvik/gen_logo.py     the logo (stands in for tools/gen_logo.py)
 losvik/art/            the crest and lettering, cut from the kommune's logo
 losvik/sea-pack/       sounds of the sea (CC0), made by losvik/gen_sea_pack.py
+losvik/starter/        JEKT START, the starter song: song.c and make_start.mjs make jekt-start.sloopsong
+losvik/learn/          the tutorials, in Norwegian (.nb.md) and English (.en.md), for lectio-docs
 ```
 
 ## Taking in a new SLOOP
@@ -123,6 +125,29 @@ and back without losing anything.
 
 The boot screen must stay under 4635 bytes of RLE (the size of SLOOP's own): the flash is full, and
 `tools/build.py` falls back to a text logo when it overflows. `gen_logo.py` stops if we go over.
+
+## JEKT START
+
+JEKT START is the starter song: four sections (A HAVN, B UT, C STORM, D HJEM) and their order, played by the sea
+sounds in the user sample slots (USR1 SHIPBELL, USR2 FOGHORN, USR3 HARMONIC, USR4 WAVES). It is made in code, not
+recorded:
+
+```bash
+sh losvik/check.sh                       # once: the generated headers it compiles against
+node losvik/starter/make_start.mjs       # -> losvik/starter/jekt-start.sloopsong, build/starter/preview.wav
+```
+
+- `losvik/starter/song.c` writes the notes and the sounds of each section, and is compiled with SLOOP's own
+  sequencer, project and arranger code (`tests/hostsim.c`), so the sections are byte for byte what the FM-1 stores.
+  It also plays the song through SLOOP's own engines into `preview.wav`: listen to it after a change.
+- `make_start.mjs` makes the sample slots from `losvik/sea-pack` with the web editor's own `buildSlot`, runs
+  `song.c`, and writes one file: a SLOOP song file (the editor's *Load a song file* reads it too) with the slots in a
+  `samples` list. The file is committed; `check.sh` makes it again and fails if it differs.
+- The editor's *Projects* page gets a **Load JEKT START** button (`overlay.py`): it writes the slots, then the song,
+  and fetches the file from next to the editor (the site has it; the offline editor fetches it from the site).
+  The installer links to it when it is done.
+
+A new SLOOP with a new project format: run `make_start.mjs` again and commit the file (the check says so).
 
 ## Licence
 
