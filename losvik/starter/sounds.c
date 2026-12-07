@@ -44,7 +44,7 @@ typedef struct {
     tweak_t t[8];                             /* then these; {0, 0} ends */
 } jekt_t;
 
-/* engines.c: 0 ANALOG, 1 DIGITAL, 3 LOFI, 5 FORMANT, 6 TRIO, 8 GRAIN, 10 PHYS, 11 NOISE */
+/* engines.c: 0 ANALOG, 1 DIGITAL, 5 FORMANT, 6 TRIO, 8 GRAIN, 10 PHYS, 11 NOISE */
 static const jekt_t SOUNDS[16] = {
     {"LOSVIK", 0, "SUPERSAW", LEAD, {{P_GLIDE, 30}, {P_DLY, 40}, {P_REV, 60}, {P_CHOR, 50}}},
     {"FYR", 0, "WARM PAD", PAD, {{P_ATK, 90}, {P_REL, 100}, {P_REV, 100}, {P_LD_AMP, 30}, {P_LRATE, 30}}},
@@ -58,10 +58,11 @@ static const jekt_t SOUNDS[16] = {
     {"MAAKE", 0, "PAN FLUTE", LEAD, {{P_VOICE, V_LEGATO}, {P_GLIDE, 70}, {P_DLY, 50}, {P_REV, 70}}},
     {"HAVBUNN", 0, "SUB BASS", BASS, {{P_REV, 10}}},
     {"ANKER", 10, "PLUCK BASS", BASS, {{P_REV, 15}}},
-    {"TIDEVANN", 3, "8BIT ARP", ARP, {{P_DLY, 60}, {P_REV, 60}}},
+    {"TIDEVANN", 1, "KALIMBA", ARP, {{P_AMODE, 3}, {P_ARATE, 1}, {P_AOCT, 2}, {P_AGATE, 70}, {P_DLY, 35}, {P_REV, 60}}},
     {"BOELGE", 11, "OCEAN", FX, {{P_REV, 100}}},
     {"STORM", 11, "WIND", FX, {{P_DIST, 30}, {P_REV, 90}}},
-    {"REGN", 11, "RAIN", FX, {{P_REV, 70}}},
+    {"REGN", 1, "MUSIC BOX", ARP, {{P_AMODE, 4}, {P_ARATE, 2}, {P_AOCT, 3}, {P_AGATE, 30}, {P_APROB, 70},
+                                   {P_DLY, 30}, {P_REV, 80}}},     /* drops on the window: random, now and then */
 };
 
 static void fail(const char *what, const char *name)
