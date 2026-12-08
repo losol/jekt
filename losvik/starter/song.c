@@ -1,12 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* JEKT START: the song a new JEKT plays, made with SLOOP's own code (the sequencer, the projects, the arranger), so
- * what it writes is byte for byte what the FM-1 stores. Built and run by losvik/starter/make_start.mjs:
+/* JEKT START and JEKT DEMO, made with SLOOP's own code (the sequencer, the projects, the arranger), so what it writes
+ * is byte for byte what the FM-1 stores. JEKT START is the workshop a new JEKT starts from: the sea sounds on the four
+ * tracks, no notes yet. JEKT DEMO is a song made with them. Built and run by losvik/starter/make_start.mjs:
  *
  *   song SLOTS.bin OUTDIR
  *
  * SLOTS.bin: the four user sample slots USR1..USR4 as the FM-1's flash holds them (make_start.mjs: the sea pack,
- * through the web editor's own buildSlot). Writes into OUTDIR: proj0.bin (the working loop), projA..D.bin (the
- * sections), order.bin (the song: settings bytes 48..83, arr_config_t) and preview.wav (the song, as it plays).
+ * through the web editor's own buildSlot). Writes into OUTDIR: start.bin (JEKT START's working loop: the sounds, no
+ * notes), proj0.bin (the demo's working loop), projA..D.bin (its sections), order.bin (its song: settings bytes
+ * 48..83, arr_config_t) and preview.wav (the demo, as it plays).
  *
  * The sounds: USR1 SHIPBELL (track 1), USR2 FOGHORN (track 2), USR3 HARMONIC and USR4 WAVES (track 3), the ACOUSTIC
  * kit (track 4). A minor, 84 BPM, four bars a section:
@@ -266,6 +268,11 @@ int main(int argc, char **argv)
             fail("an empty sample slot");
     }
     host_tracks_init();
+    sounds(0);                                     /* JEKT START: the sounds, every track empty, 16 steps */
+    for (i = 0; i < NTRK; i++)
+        steps_clear(&trk[i]);
+    proj_capture(&proj_slot[0]);
+    put(argv[2], "start.bin", &proj_slot[0], sizeof proj_slot[0]);
     sec_havn();
     proj_capture(&proj_slot[0]);
     sec_ut();
