@@ -20,8 +20,8 @@ sammenligner.
 
 ## 1. Installer JEKT og JEKT START
 
-1. Åpne **[jekt.losol.no](https://jekt.losol.no/)** i Chrome eller Edge, og koble til FM-1 med USB-kabelen
-   (rett i datamaskinen, ikke gjennom en hub).
+1. Åpne **[jekt.losol.no](https://jekt.losol.no/)** i Chrome eller Edge, og trykk **Install JEKT**. Koble til FM-1
+   med USB-kabelen (rett i datamaskinen, ikke gjennom en hub).
 2. Trykk **Install**, tillat MIDI, og vent til det står *Done*. FM-1 starter på nytt med JEKT-logoen.
 3. Klikk **Next: load JEKT START**. Editoren åpner seg på siden *Projects*. Koble til FM-1 der, og trykk
    **Load JEKT START**.
