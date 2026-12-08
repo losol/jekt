@@ -117,8 +117,8 @@ du låne til din egen låt? (Last inn låtfilen din igjen, og prøv.)
 
 ## Videre
 
-- **JEKT-lydene:** velg et spor, og vri **PRESETS** helt til slutten, forbi fabrikklydene. Der ligger 16 lyder med
-  navn fra Losvik og havet: LOSVIK, FYR, NORDLYS, NORDSJO, SJOMANNSKOR, TREKKSPILL, KAI, BRYGGE, ISFLAK, MAAKE,
+- **JEKT-lydene:** velg et spor, og vri **PRESETS**. Lista begynner med åtte JEKT-lyder (merket *FAV*) og slutter
+  med alle 16, og den går rundt, så de ligger samlet. Det er lyder med navn fra Losvik og havet: LOSVIK, FYR, NORDLYS, NORDSJO, SJOMANNSKOR, TREKKSPILL, KAI, BRYGGE, ISFLAK, MAAKE,
   HAVBUNN, ANKER, TIDEVANN, BOELGE, STORM og REGN. Hvilken låter som navnet sitt?
 - **Akkorder med én finger:** velg spor 1, hold **SEL** og vri **KNOB 1** til *TRIAD*. Nå er hver hvite tangent en
   akkord som passer til låten.

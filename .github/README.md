@@ -41,6 +41,7 @@ minutes, then compares it with JEKT DEMO.
 with no notes. **Load JEKT DEMO** loads the same sounds and a song made with them, in the sections A–D. Both also
 put **JEKT LYDER** in the user presets U17–U32: sixteen sounds with names from Losvik and the sea (LOSVIK, FYR,
 NORDLYS, NORDSJO, SJOMANNSKOR, TREKKSPILL, KAI, BRYGGE, ISFLAK, MAAKE, HAVBUNN, ANKER, TIDEVANN, BOELGE, STORM, REGN).
+Eight of them are favourites from the start, so they lead the PRESETS list.
 
 The manuals are SLOOP's, and apply unchanged:
 [Complete guide](../GUIDE.md) · [Manual](../SLOOP.md) · [SLOOP's README](../README.md) ·

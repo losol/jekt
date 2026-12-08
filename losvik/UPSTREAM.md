@@ -135,7 +135,9 @@ Both use the sea sounds in the user sample slots (USR1 SHIPBELL, USR2 FOGHORN, U
 - **JEKT DEMO** is a song made with them: four sections (A HAVN, B UT, C STORM, D HJEM) and their order.
 
 Both also bring **JEKT LYDER**, sixteen sounds in the user presets U17–U32 (the second user preset bank; U01–U16 are
-left alone). The PRESETS knob lists them after the factory sounds. Each starts from a SLOOP factory sound, with its own
+left alone). The PRESETS knob lists them after the factory sounds, and eight of them are JEKT's favourites from the
+start, so they lead the list too (`JEKT_FAVS` in `overlay.py`, a patch of `ui.c`: the list goes round, so all the JEKT
+sounds are together). The FM-1's own saved favourites win; an empty saved list keeps JEKT's. Each starts from a SLOOP factory sound, with its own
 name and a few changes (`losvik/starter/sounds.c`, the `SOUNDS` table). None uses a sample slot.
 
 Both are made in code, not recorded:

@@ -117,8 +117,8 @@ you borrow for your own song? (Load your song file again, and try it.)
 
 ## Next
 
-- **The JEKT sounds:** select a track, and turn **PRESETS** to the very end, past the factory sounds. There are 16
-  sounds named after Losvik and the sea: LOSVIK, FYR (lighthouse), NORDLYS (northern lights), NORDSJO (the North
+- **The JEKT sounds:** select a track, and turn **PRESETS**. The list starts with eight JEKT sounds (marked *FAV*)
+  and ends with all 16, and it goes round, so they are together. They are named after Losvik and the sea: LOSVIK, FYR (lighthouse), NORDLYS (northern lights), NORDSJO (the North
   Sea), SJOMANNSKOR (sailors' choir), TREKKSPILL (accordion), KAI (quay), BRYGGE (wharf), ISFLAK (ice floe), MAAKE
   (gull), HAVBUNN (seabed), ANKER (anchor), TIDEVANN (tide), BOELGE (wave), STORM and REGN (rain). Which one sounds
   like its name?
