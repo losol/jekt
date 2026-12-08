@@ -26,7 +26,8 @@ sammenligner.
 3. Klikk **Next: load JEKT START**. Editoren åpner seg på siden *Projects*. Koble til FM-1 der, og trykk
    **Load JEKT START**.
 
-> JEKT START erstatter lydene, låtdelene og loopen som lå på FM-1. Dine egne lagrede lyder blir liggende.
+> JEKT START erstatter lydene, låtdelene og loopen som lå på FM-1, og legger JEKT-lydene i U17–U32. Dine egne lagrede
+> lyder i U01–U16 blir liggende.
 > Du kan laste den inn igjen når du vil begynne helt på nytt.
 
 ## 2. Lek med lydene
@@ -116,6 +117,9 @@ du låne til din egen låt? (Last inn låtfilen din igjen, og prøv.)
 
 ## Videre
 
+- **JEKT-lydene:** velg et spor, og vri **PRESETS**. Lista begynner med åtte JEKT-lyder (merket *FAV*) og slutter
+  med alle 16, og den går rundt, så de ligger samlet. Det er lyder med navn fra Losvik og havet: LOSVIK, FYR, NORDLYS, NORDSJO, SJOMANNSKOR, TREKKSPILL, KAI, BRYGGE, ISFLAK, MAAKE,
+  HAVBUNN, ANKER, TIDEVANN, BOELGE, STORM og REGN. Hvilken låter som navnet sitt?
 - **Akkorder med én finger:** velg spor 1, hold **SEL** og vri **KNOB 1** til *TRIAD*. Nå er hver hvite tangent en
   akkord som passer til låten.
 - **Effekter:** hold **FX** og trykk på en tangent mens låten spiller.

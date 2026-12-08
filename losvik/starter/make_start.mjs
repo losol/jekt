@@ -3,16 +3,20 @@
 // JEKT START and JEKT DEMO, the files the web editor's Load buttons load (losvik/starter/*.sloopsong):
 //   jekt-start.sloopsong  the workshop a new JEKT starts from: the sea sounds on the four tracks, no notes yet
 //   jekt-demo.sloopsong   a song made with them, in four sections (A HAVN, B UT, C STORM, D HJEM)
+// Both bring JEKT LYDER too: sixteen sounds with names from Losvik, user presets U17..U32 (losvik/starter/sounds.c).
 // Run from the repository root, after losvik/check.sh (it needs the generated headers in build/jekt/build/gen):
 //
-//   node losvik/starter/make_start.mjs            write both, and build/starter/preview.wav (the demo)
+//   node losvik/starter/make_start.mjs            write both, build/starter/preview.wav (the demo) and
+//                                                 build/starter/sounds.wav (JEKT LYDER, one after the other)
 //   node losvik/starter/make_start.mjs --check    fail if the committed file is not what the sources make
 //
 // 1. The four sample slots from the sea pack (losvik/sea-pack), through the web editor's own WAV reader and
 //    buildSlot: USR1 SHIPBELL, USR2 FOGHORN, USR3 HARMONIC, USR4 WAVES.
 // 2. losvik/starter/song.c, compiled with SLOOP's sequencer, projects and arranger, makes the song from them: the
 //    working loop, the sections A..D and their order, byte for byte as the FM-1 stores them, and a preview WAV.
-// 3. Each as one file: a SLOOP song file (web/editor.html songCapture's format, so the editor's own "Load a song
+// 3. losvik/starter/sounds.c, compiled with SLOOP's engines, makes JEKT LYDER: the second user preset bank as the
+//    FM-1 stores it, here a "presets" list of the editor's UP_PUT patches (the FM-1 makes the same records of them).
+// 4. Each as one file: a SLOOP song file (web/editor.html songCapture's format, so the editor's own "Load a song
 //    file" reads it too), with the slots in a "samples" list beside it (backup objects 32..35). JEKT START has the
 //    working loop only, so loading it empties the sections A..D (songLoad) and keeps the song order.
 
@@ -72,17 +76,33 @@ const obj = (id, f) => {
 const order = new Uint8Array(readFileSync(join(OUT, "order.bin")));
 if (order.length !== E.SONGF.ORDER_LEN) die(`the order is ${order.length} B`);
 
-/* 3. the files: JEKT START (the workshop: the sounds, an empty loop, the sections emptied) and JEKT DEMO (the song) */
+/* 3. JEKT LYDER: the bank (upreset.c up_bank_t) -> the editor's user preset patches */
+const sbin = join(OUT, "sounds");
+execFileSync(process.env.CC || "cc", ["-O2", "-w", "-I", join(ROOT, "tests"), "-I", join(ROOT, "firmware", "src"),
+  "-I", GEN, "-o", sbin, join(ROOT, "losvik", "starter", "sounds.c"), "-lm"], { stdio: "inherit" });
+execFileSync(sbin, [OUT], { stdio: "inherit" });
+const bank = readFileSync(join(OUT, "bank7.bin"));
+const REC = 192, UP_PMAX = 72;
+if (bank.length !== 8 + 16 * REC || bank.readUInt32LE(0) !== 0x31425055 || bank.readUInt16LE(4) !== REC) die("bank7.bin: not a user preset bank");
+const presets = Array.from({ length: 16 }, (_, i) => {
+  const r = bank.subarray(8 + i * REC, 8 + (i + 1) * REC), np = r[3];
+  if (r[0] !== 0xA5 || r[1] !== 1 || np < 8 || np > UP_PMAX) die(`bank7.bin: record ${i}`);
+  return { slot: 16 + i, engine: r[2], name: r.subarray(4, 16).toString("latin1").replace(/\0+$/, ""),
+    p: Array.from({ length: np }, (_, k) => r.readInt16LE(16 + 2 * k)),
+    pattern: Array.from({ length: 16 }, (_, k) => [r[16 + 2 * UP_PMAX + k], r[16 + 2 * UP_PMAX + 16 + k]]) };
+});
+
+/* 4. the files: JEKT START (the workshop: the sounds, an empty loop, the sections emptied) and JEKT DEMO (the song) */
 const sloop = (/#define\s+FELUCCA_VERSION\s+"SLOOP ([\d.]+)"/.exec(readFileSync(join(ROOT, "firmware", "src", "ui.c"), "utf8")) ||
   die("no FELUCCA_VERSION in firmware/src/ui.c"))[1];
 const head = (name) => ({ format: E.SONGF.FORMAT, version: E.SONGF.VERSION, name, firmware: `SLOOP ${sloop}`,
   date: "2026-12-06T00:00:00.000Z" });                  /* (fixed: the same sources make the same file) */
 const credits = "Sounds: CC0, VCSL by Versilian Studios (losvik/sea-pack/CREDITS.txt). JEKT, Losvik kommune.";
 const files = {
-  "jekt-start.sloopsong": { ...head("JEKT START"), order: null, objects: [obj(0, "start.bin")], samples, credits },
+  "jekt-start.sloopsong": { ...head("JEKT START"), order: null, objects: [obj(0, "start.bin")], samples, presets, credits },
   "jekt-demo.sloopsong": { ...head("JEKT DEMO"), order: E.b64enc(order),
     objects: [obj(0, "proj0.bin"), obj(2, "projA.bin"), obj(3, "projB.bin"), obj(4, "projC.bin"), obj(5, "projD.bin")],
-    sections: ["HAVN", "UT", "STORM", "HJEM"], samples, credits },
+    sections: ["HAVN", "UT", "STORM", "HJEM"], samples, presets, credits },
 };
 for (const [name, file] of Object.entries(files)) {
   const path = join(DIR, name), text = JSON.stringify(file) + "\n";
@@ -95,4 +115,4 @@ for (const [name, file] of Object.entries(files)) {
     console.log(`make_start: ${path} (${text.length} B)`);
   }
 }
-if (!check) console.log(`make_start: the demo as it plays: ${join(OUT, "preview.wav")}`);
+if (!check) console.log(`make_start: the demo as it plays: ${join(OUT, "preview.wav")}, JEKT LYDER: ${join(OUT, "sounds.wav")}`);
