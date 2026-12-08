@@ -18,6 +18,7 @@ $CC -O2 -w -Ibuild/gen -Ifirmware/src -o build/host/font_test tests/font_test.c
 build/host/font_test | tail -1
 $CC -O2 -w -Ibuild/gen -Ifirmware/src -Ifirmware/hal -o build/host/ui_pages_test tests/ui_pages_test.c -lm
 build/host/ui_pages_test build/host | tail -1
+rm -rf build/site && mkdir -p build/site && "$PY" losvik/site.py build/site   # the front page and the tutorials
 if command -v node >/dev/null; then
     node web/test_web.mjs | tail -1
     (cd ../.. && node losvik/starter/make_start.mjs --check && node losvik/starter/test_start.mjs)   # JEKT START

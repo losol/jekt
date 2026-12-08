@@ -145,10 +145,13 @@ START_CARD = """      <!-- JEKT START and JEKT DEMO (losvik/overlay.py) -->
         <p class="dim">Both replace the sample slots USR1&ndash;USR4, the user presets U17&ndash;U32, the sections
           A&ndash;D and the loop on the FM-1 (stop it first; save a backup or export your song if you want it back).
           Your user presets U01&ndash;U16 and your settings are kept.</p>
+        <p class="dim">Step by step: <a href="%SITE%learn/first-song.nb.html" target="_blank" rel="noopener">Lag din
+          f&oslash;rste l&aring;t</a> (norsk), <a href="%SITE%learn/first-song.en.html" target="_blank"
+          rel="noopener">Make your first song</a> (English).</p>
         <p class="bar"><button id="js-load" class="pri" data-ic="symbol_upload">Load JEKT START</button>
           <button id="jd-load" data-ic="symbol_upload">Load JEKT DEMO</button></p>
       </div>
-"""
+""".replace("%SITE%", brand.SITE)
 START_JS = """/* JEKT START and JEKT DEMO (losvik/overlay.py, losvik/starter/make_start.mjs): a SLOOP song file each, with the
    sample slots in "samples" (backup objects 32..35) and JEKT LYDER in "presets" (user preset patches, U17..U32), next
    to the editor, or on the site for the offline editor. The slots first (as backupRestore writes them), then the
@@ -257,7 +260,9 @@ PATCHES += [
     ("web/index_pkg.html", '  <a class="ed" href="../editor/" data-t="editor"></a>\n',
      '  <a class="ed" href="../editor/" data-t="editor"></a>\n'
      '  <p><a href="../editor/#projects">Next: load JEKT START in the editor (Projects): the sea sounds, ready for'
-     ' your first song</a></p>\n', 1),
+     ' your first song</a></p>\n'
+     '  <p>Then: make your first song, step by step (<a href="../../learn/first-song.nb.html">norsk</a>,'
+     ' <a href="../../learn/first-song.en.html">English</a>)</p>\n', 1),
 ]
 
 BLOCKS = [

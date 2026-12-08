@@ -15,7 +15,8 @@ losvik/gen_logo.py     the logo (stands in for tools/gen_logo.py)
 losvik/art/            the crest and lettering, cut from the kommune's logo
 losvik/sea-pack/       sounds of the sea (CC0), made by losvik/gen_sea_pack.py
 losvik/starter/        JEKT START and JEKT DEMO: song.c, sounds.c and make_start.mjs make jekt-{start,demo}.sloopsong
-losvik/learn/          the tutorials, in Norwegian (.nb.md) and English (.en.md), for lectio-docs
+losvik/learn/          the tutorials, in Norwegian (.nb.md) and English (.en.md), for the site and lectio-docs
+losvik/site.py         the site's front page and learn/ (the tutorials as pages), around SLOOP's pages
 ```
 
 ## Taking in a new SLOOP

@@ -20,8 +20,8 @@ same sounds, and compare.
 
 ## 1. Install JEKT and JEKT START
 
-1. Open **[jekt.losol.no](https://jekt.losol.no/)** in Chrome or Edge and connect the FM-1 with the USB cable
-   (straight into the computer, no hub).
+1. Open **[jekt.losol.no](https://jekt.losol.no/)** in Chrome or Edge, and press **Install JEKT**. Connect the FM-1
+   with the USB cable (straight into the computer, no hub).
 2. Press **Install**, allow MIDI, and wait for *Done*. The FM-1 restarts with the JEKT logo.
 3. Click **Next: load JEKT START**. The editor opens on the *Projects* page. Connect the FM-1 there, and press
    **Load JEKT START**.

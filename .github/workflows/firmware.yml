@@ -169,6 +169,7 @@ jobs:
           (cd build/jekt && python3 tools/build_preview.py) || echo "::warning::the editor's browser preview was not built"
           rm -rf build/jekt-site
           python3 build/jekt/web/make_site.py build/jekt/build/felucca.fwsc "$v" build/jekt-site
+          python3 losvik/site.py build/jekt-site        # JEKT's front page and tutorials, around SLOOP's pages
           python3 -c "import sys; sys.path.insert(0, 'losvik'); import brand, urllib.parse; print(urllib.parse.urlparse(brand.SITE).hostname)" > build/jekt-site/CNAME
 
       - name: Release files

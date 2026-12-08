@@ -72,8 +72,9 @@ one of SLOOP's files, and how a new SLOOP release is taken in with `sh losvik/sy
 
 ## What's next
 
-- More tutorials in Norwegian and English for music teaching, published with
-  [lectio-docs](https://github.com/losol/lectio-docs) (`losvik/learn/`: one page per file, `.nb.md` and `.en.md`).
+- More tutorials in Norwegian and English for music teaching (`losvik/learn/`: one page per file, `.nb.md` and
+  `.en.md`). `losvik/site.py` makes them pages of [jekt.losol.no/learn](https://jekt.losol.no/learn/); they can be
+  published with [lectio-docs](https://github.com/losol/lectio-docs) too.
 
 ## Licence and trademarks
 
